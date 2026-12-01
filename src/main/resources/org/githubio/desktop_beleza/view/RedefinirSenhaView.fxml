@@ -93,7 +93,7 @@
                         <Image url="@../images/senaclogo-branco.png" />
                      </image>
                   </ImageView>
-                  <Label maxWidth="460.0" styleClass="texto-decorativo" text="Beleza e Bem-estar. Sua gestão profissional." textAlignment="CENTER" wrapText="true" />
+                  <Label maxWidth="460.0" styleClass="texto-decorativo" text="Beleza e Bem-Estar. Sua gestão profissional." textAlignment="CENTER" wrapText="true" />
                </children>
             </VBox>
          </children>
