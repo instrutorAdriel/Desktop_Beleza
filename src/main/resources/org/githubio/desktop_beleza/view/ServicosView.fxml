@@ -27,11 +27,7 @@
                         <Insets right="285.0" />
                     </padding>
                     <children>
-                        <Label style="-fx-text-fill: #14325c; -fx-font-weight: bold;" text="Gerenciamento de Serviços">
-                            <font>
-                                <Font name="Verdana Bold" size="24.0" />
-                            </font>
-                        </Label>
+                        <Label styleClass="titulo-tela-selecionada" text="Gerenciamento de Serviços" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Label style="-fx-text-fill: #14325c; -fx-font-weight: bold;" text="Unidade:">
                             <font>
