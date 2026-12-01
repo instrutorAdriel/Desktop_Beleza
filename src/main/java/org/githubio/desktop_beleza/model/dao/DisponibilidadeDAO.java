@@ -83,7 +83,7 @@ public class DisponibilidadeDAO {
             }
         }
 
-        String inserir = "INSERT INTO produto_unidade (id_unidade, id_produto, produto_utilizado) VALUES (?, ?, 0)";
+        String inserir = "INSERT INTO produto_unidade (id_unidade, id_produto) VALUES (?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(inserir, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, idUnidade);
             stmt.setInt(2, idProduto);
