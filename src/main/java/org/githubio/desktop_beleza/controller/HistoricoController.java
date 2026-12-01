@@ -9,6 +9,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.model.Agendamento;
+import org.githubio.desktop_beleza.model.Produto;
+import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.model.dao.AgendaDAO;
 
 import java.time.LocalDate;
@@ -18,12 +20,10 @@ import java.time.format.DateTimeParseException;
 public class HistoricoController {
 
     private static final DateTimeFormatter FMT_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final String TODAS_UNIDADES = "Todas as unidades";
-    private static final String TODOS_SERVICOS = "Todos os procedimentos";
 
-    @FXML private ComboBox<String> txtServico;
+    @FXML private ComboBox<Produto> txtProduto;
     @FXML private DatePicker dpData;
-    @FXML private ComboBox<String> cbUnidade;
+    @FXML private ComboBox<Unidade> cbUnidade;
     @FXML private TableView<Agendamento> tabelaAgenda;
     @FXML private TableColumn<Agendamento, String> colData;
     @FXML private TableColumn<Agendamento, String> colServico;
@@ -35,11 +35,9 @@ public class HistoricoController {
 
     @FXML
     public void initialize() {
-        txtServico.getItems().add(TODOS_SERVICOS);
-        txtServico.getItems().addAll(dao.listarProdutos());
-        txtServico.getSelectionModel().selectFirst();
+        txtProduto.getItems().addAll(dao.listarProdutos());
+        txtProduto.getSelectionModel().selectFirst();
 
-        cbUnidade.getItems().add(TODAS_UNIDADES);
         cbUnidade.getItems().addAll(dao.listarUnidades());
         cbUnidade.getSelectionModel().selectFirst();
 
@@ -80,14 +78,14 @@ public class HistoricoController {
     protected void onLimparFiltroClick() {
         dpData.setValue(null);
         dpData.getEditor().clear();
-        txtServico.getSelectionModel().selectFirst();
+        txtProduto.getSelectionModel().selectFirst();
         cbUnidade.getSelectionModel().selectFirst();
         atualizarTabela();
     }
 
     private void atualizarTabela() {
-        String unidade = TODAS_UNIDADES.equals(cbUnidade.getValue()) ? null : cbUnidade.getValue();
-        String servico = TODOS_SERVICOS.equals(txtServico.getValue()) ? null : txtServico.getValue();
+        String unidade = cbUnidade.getValue() == null ? null : cbUnidade.getValue().getNome();
+        String servico = txtProduto.getValue() == null ? null : txtProduto.getValue().getNome();
         tabelaAgenda.setItems(FXCollections.observableArrayList(
                 dao.buscarHistorico(dpData.getValue(), unidade, servico)));
     }

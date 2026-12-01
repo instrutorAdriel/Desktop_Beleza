@@ -1,6 +1,8 @@
 package org.githubio.desktop_beleza.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 public class Agendamento {
@@ -11,7 +13,6 @@ public class Agendamento {
     private Produto produto;
     private Modelo modelo;
     private String status;
-    private String horario;
 
     public Agendamento(int id, LocalDateTime data_hora_agendamento, String status, Modelo modelo, Produto produto) {
         this.id = id;
@@ -21,8 +22,20 @@ public class Agendamento {
         this.produto = produto;
     }
 
+    public Agendamento(int id, LocalDate data_agendamento, LocalTime hora_agendamento, String status, Modelo modelo, Produto produto) {
+        this.id = id;
+        this.data_hora_agendamento = LocalDateTime.of(data_agendamento, hora_agendamento);
+        this.status = status;
+        this.modelo = modelo;
+        this.produto = produto;
+    }
+
     public String getDataHoraFormatada() {
         return data_hora_agendamento.format(FORMATO);
+    }
+
+    public String getDataFormatada() {
+        return data_hora_agendamento.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
     public int getId() { return id; }
@@ -31,14 +44,19 @@ public class Agendamento {
     public LocalDateTime getData_hora_agendamento() { return data_hora_agendamento; }
     public void setData_hora_agendamento(LocalDateTime data_hora_agendamento) { this.data_hora_agendamento = data_hora_agendamento; }
 
+    public LocalDate getData_agendamento() {
+        return data_hora_agendamento.toLocalDate();
+    }
+
+    public LocalTime getHora_agendamento() {
+        return data_hora_agendamento.toLocalTime();
+    }
+
     public Produto getProduto() { return produto; }
     public void setProduto(Produto produto) { this.produto = produto; }
 
     public Modelo getModelo() { return modelo; }
     public void setModelo(Modelo modelo) { this.modelo = modelo; }
-
-    public String getHorario() { return horario; }
-    public void setHorario(String horario) { this.horario = horario; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

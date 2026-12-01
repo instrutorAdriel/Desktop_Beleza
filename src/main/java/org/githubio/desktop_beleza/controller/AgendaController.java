@@ -15,9 +15,12 @@ import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Modelo;
 import org.githubio.desktop_beleza.model.Produto;
+import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.model.dao.AgendaDAO;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -28,9 +31,9 @@ public class AgendaController {
     private static final String TODAS_UNIDADES = "Todas as unidades";
     private static final String TODOS_SERVICOS = "Todos os procedimentos";
 
-    @FXML private ComboBox<String> txtServico;
+    @FXML private ComboBox<Produto> txtProduto;
     @FXML private DatePicker dpData;
-    @FXML private ComboBox<String> cbUnidade;
+    @FXML private ComboBox<Unidade> cbUnidade;
     @FXML private TableView<Agendamento> tabelaAgenda;
     @FXML private TableColumn<Agendamento, String> colData;
     @FXML private TableColumn<Agendamento, String> colServico;
@@ -48,21 +51,21 @@ public class AgendaController {
     @FXML
     public void initialize() {
 
-        txtServico.getItems().add(TODOS_SERVICOS);
-        txtServico.getItems().addAll(dao.listarProdutos());
-        txtServico.getSelectionModel().selectFirst();
+        txtProduto.setItems(FXCollections.observableArrayList(
+                dao.listarProdutos()
+        ));
 
-        cbUnidade.getItems().add(TODAS_UNIDADES);
-        cbUnidade.getItems().addAll(dao.listarUnidades());
-        cbUnidade.getSelectionModel().selectFirst();
+        cbUnidade.setItems(FXCollections.observableArrayList(
+                dao.listarUnidades()
+        ));
 
         dpData.setConverter(criarConversorData());
         dpData.setPromptText("dd/mm/aaaa");
 
-        colData.setCellValueFactory(new PropertyValueFactory<>("dataHoraAgendamentoFormatada"));
-        colServico.setCellValueFactory(new PropertyValueFactory<>("servico"));
+        colData.setCellValueFactory(new PropertyValueFactory<>("dataFormatada"));
+        colServico.setCellValueFactory(new PropertyValueFactory<>("produto"));
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-        colHorario.setCellValueFactory(new PropertyValueFactory<>("horario"));
+        colHorario.setCellValueFactory(new PropertyValueFactory<>("hora_agendamento"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
 
         configurarStatus();
@@ -107,8 +110,8 @@ public class AgendaController {
 
     public void atualizarTabela() {
         LocalDate data = dpData.getValue();
-        String unidade = TODAS_UNIDADES.equals(cbUnidade.getValue()) ? null : cbUnidade.getValue();
-        String servico = TODOS_SERVICOS.equals(txtServico.getValue()) ? null : txtServico.getValue();
+        String unidade = cbUnidade.getValue() == null ? null : cbUnidade.getValue().getNome();
+        String servico = txtProduto.getValue() == null ? null : txtProduto.getValue().getNome();
 
         List<Agendamento> lista = dao.buscarAgendamentos(data, unidade, servico);
         tabelaAgenda.setItems(FXCollections.observableArrayList(lista));
@@ -124,8 +127,8 @@ public class AgendaController {
     protected void onLimparFiltroClick() {
         dpData.setValue(null);
         dpData.getEditor().clear();
-        txtServico.getSelectionModel().selectFirst(); // "Todos os procedimentos"
-        cbUnidade.getSelectionModel().selectFirst();  // "Todas as unidades"
+        txtProduto.getSelectionModel().clearSelection(); // "Todos os procedimentos"
+        cbUnidade.getSelectionModel().clearSelection();  // "Todas as unidades"
         atualizarTabela();
     }
 
@@ -232,10 +235,19 @@ public class AgendaController {
         campoProduto.getItems().setAll(dao.listarProdutos());
         campoProduto.setValue(agendamento.getProduto());
 
-        TextField campoHorario = new TextField(agendamento.getHorario());
-        campoHorario.setTextFormatter(criarFormatadorHorario());
+        LocalDateTime base = agendamento.getData_hora_agendamento() != null
+                ? agendamento.getData_hora_agendamento() : LocalDateTime.now();
 
-        DatePicker campoData = new DatePicker(LocalDate.parse(agendamento.getData_hora_agendamento()));
+        Spinner<Integer> spHora = new Spinner<>(0, 23, base.getHour());
+        spHora.setPrefWidth(85);
+
+        Spinner<Integer> spMinuto = new Spinner<>(0, 59, base.getMinute());
+        spMinuto.setPrefWidth(85);
+
+        HBox boxHorario = new HBox(8, spHora, new Label(":"), spMinuto);
+        boxHorario.setAlignment(Pos.CENTER_LEFT);
+
+        DatePicker campoData = new DatePicker(agendamento.getData_agendamento());
         campoData.setConverter(criarConversorData());
         campoData.setDayCellFactory(picker -> new DateCell() {
             @Override
@@ -269,7 +281,7 @@ public class AgendaController {
         }
         campoModelo.setMaxWidth(Double.MAX_VALUE);
         campoProduto.setMaxWidth(Double.MAX_VALUE);
-        campoHorario.setMaxWidth(Double.MAX_VALUE);
+        boxHorario.setMaxWidth(Double.MAX_VALUE);
         campoData.setMaxWidth(Double.MAX_VALUE);
 
         grid.add(rotuloModelo, 0, 0);
@@ -277,7 +289,7 @@ public class AgendaController {
         grid.add(rotuloServico, 0, 1);
         grid.add(campoProduto, 1, 1);
         grid.add(rotuloHorario, 0, 2);
-        grid.add(campoHorario, 1, 2);
+        grid.add(boxHorario, 1, 2);
         grid.add(rotuloData, 0, 3);
         grid.add(campoData, 1, 3);
 
@@ -286,15 +298,17 @@ public class AgendaController {
 
         btnSalvar.setOnAction(e -> {
             if (campoModelo.getValue() == null || campoProduto.getValue() == null ||
-                    campoData.getValue() == null || !horarioValido(campoHorario.getText())) {
-                mostrarAviso("Preencha os campos e informe o horário no formato HH:mm.");
+                    campoData.getValue() == null || spHora.getValue() == null || spMinuto.getValue() == null) {
+                mostrarAviso("Preencha todos os campos antes de salvar.");
                 return;
             }
 
+            LocalTime horarioSelecionado = LocalTime.of(spHora.getValue(), spMinuto.getValue());
+
             agendamento.setModelo(campoModelo.getValue());
             agendamento.setProduto(campoProduto.getValue());
-            agendamento.setData_hora_agendamento(campoData.getValue().toString()); // ISO internamente
-            agendamento.setHorario(campoHorario.getText());
+            agendamento.setData_hora_agendamento(LocalDateTime.of(campoData.getValue(), horarioSelecionado));
+
             dao.editarAgendamento(agendamento);
             popup.close();
             atualizarTabela();

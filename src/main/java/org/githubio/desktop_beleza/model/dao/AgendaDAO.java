@@ -148,8 +148,8 @@ public class AgendaDAO {
         String inserirAgendamento = """
             INSERT INTO agendamento
                 (data_hora_agendamento, situacao, observacao, id_disponibilidade,
-                 id_modelo, id_usuario, id_instrutor)
-            VALUES (?, 'Confirmado', NULL, ?, ?, ?, ?)
+                 id_modelo, id_usuario)
+            VALUES (?, 'Confirmado', NULL, ?, ?, ?)
             """;
 
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -217,12 +217,14 @@ public class AgendaDAO {
                 while (rs.next()) {
                     LocalDate data = rs.getDate("data_agendamento").toLocalDate();
                     LocalTime horario = rs.getTime("horario_agendamento").toLocalTime();
+                    Produto produto = new Produto(rs.getString("nome_servico"), null);
+                    Modelo modelo = new Modelo(rs.getString("nome_modelo"), null, null, null);
                     lista.add(new Agendamento(
                             rs.getInt("id_agendamento"),
-                            new LocalDateTime(data, horario),
+                            LocalDateTime.of(data, horario),
                             rs.getString("situacao"),
-                            new Produto(rs.getString("nome_servico"), null),
-                            new Modelo(rs.getString("nome_modelo"), null, null, null)
+                            modelo,
+                            produto
                     ));
                 }
             }
@@ -431,8 +433,8 @@ public class AgendaDAO {
         String sql = """
             SELECT COUNT(*)
             FROM agendamento a
-            INNER JOIN usuario ui ON ui.id_usuario = a.id_usuario
-            INNER JOIN instrutor i ON i.id_usuario = ui.id_usuario
+            INNER JOIN instrutor i ON i.id_instrutor = a.id_instrutor
+            INNER JOIN usuario ui ON ui.id_usuario = i.id_usuario
             WHERE ui.email = ?
               AND a.data_hora_agendamento >= ?
               AND a.data_hora_agendamento < ?
@@ -451,7 +453,8 @@ public class AgendaDAO {
             INNER JOIN (
                 SELECT a.id_disponibilidade, COUNT(*) AS ocupadas
                 FROM agendamento a
-                INNER JOIN usuario ui ON ui.id_usuario = a.id_usuario
+                INNER JOIN instrutor i ON a.id_instrutor = i.id_usuario
+                INNER JOIN usuario ui ON ui.id_usuario = i.id_usuario
                 WHERE ui.email = ?
                   AND a.situacao NOT IN ('Cancelado', 'Não Compareceu')
                   AND a.data_hora_agendamento >= ?
@@ -525,7 +528,7 @@ public class AgendaDAO {
         StringBuilder sql = new StringBuilder("""
         SELECT a.id_agendamento,
                DATE_FORMAT(a.data_hora_agendamento, '%Y-%m-%d') AS data_agendamento,
-               DATE_FORMAT(a.data_hora_agendamento, '%H:%i')    AS horario_agendamento,
+               DATE_FORMAT(a.data_hora_agendamento, '%H:%i:%s')    AS horario_agendamento,
                a.situacao,
                um.nome_usuario AS nome_modelo,
                p.nome_produto  AS nome_servico
@@ -577,13 +580,15 @@ public class AgendaDAO {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
+                    Produto produto = new Produto(rs.getString("nome_servico"), null);
+                    Modelo modelo = new Modelo(rs.getString("nome_modelo"), null, null, null);
                     lista.add(new Agendamento(
                             rs.getInt("id_agendamento"),
-                            rs.getString("data_agendamento"),
-                            rs.getString("horario_agendamento"),
+                            rs.getDate("data_agendamento").toLocalDate(),
+                            rs.getTime("horario_agendamento").toLocalTime(),
                             rs.getString("situacao"),
-                            rs.getString("nome_modelo"),
-                            rs.getString("nome_servico")));
+                            modelo,
+                            produto));
                 }
             }
         } catch (SQLException e) {

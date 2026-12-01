@@ -39,7 +39,7 @@
                                 <VBox spacing="3.0">
                                     <children>
                                         <Label style="-fx-font-size: 11px; -fx-text-fill: -color-fg-muted;" text="Tipo de Procedimento" />
-                                        <ComboBox fx:id="txtServico" prefWidth="180.0" promptText="Tipo de Procedimento" />
+                                        <ComboBox fx:id="txtProduto" prefWidth="180.0" promptText="Tipo de Procedimento" />
                                     </children>
                                 </VBox>
                                 <Button mnemonicParsing="false" onAction="#onLimparFiltroClick" prefWidth="110.0" styleClass="btn-limpar" text="Limpar filtro">
