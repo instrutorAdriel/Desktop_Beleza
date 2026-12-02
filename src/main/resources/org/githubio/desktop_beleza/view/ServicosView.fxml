@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<?import org.githubio.desktop_beleza.components.PainelLateralComponent?>
+<?import org.githubio.desktop_beleza.components.*?>
 
 <BorderPane prefHeight="700.0" prefWidth="1050.0" style="-fx-background-color: #ffffff;" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.ServicosController">
 
@@ -27,11 +27,7 @@
                         <Insets right="285.0" />
                     </padding>
                     <children>
-                        <Label style="-fx-text-fill: #14325c; -fx-font-weight: bold;" text="Gerenciamento de Serviços">
-                            <font>
-                                <Font name="Verdana Bold" size="24.0" />
-                            </font>
-                        </Label>
+                        <Label styleClass="titulo-tela-selecionada" text="Gerenciamento de Procedimentos" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Label style="-fx-text-fill: #14325c; -fx-font-weight: bold;" text="Unidade:">
                             <font>
