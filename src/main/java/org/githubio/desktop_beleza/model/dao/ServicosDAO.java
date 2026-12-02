@@ -35,7 +35,7 @@ public class ServicosDAO {
     /**
      * Lista apenas os serviços vinculados à unidade informada (tabela produto_unidade).
      */
-    public List<Servico> lerPorUnidade(int idUnidade) {
+    public List<Produto> lerPorUnidade(int idUnidade) {
         String sql = """
                 SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
                 FROM produto p
@@ -43,14 +43,14 @@ public class ServicosDAO {
                 WHERE pu.id_unidade = ?
                 ORDER BY p.nome_produto
                 """;
-        List<Servico> lista = new ArrayList<>();
+        List<Produto> lista = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idUnidade);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    lista.add(new Servico(
+                    lista.add(new Produto(
                             rs.getInt("id_produto"),
                             rs.getString("nome_produto"),
                             rs.getString("descricao")
