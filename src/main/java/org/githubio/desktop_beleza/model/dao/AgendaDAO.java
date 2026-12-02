@@ -107,7 +107,7 @@ public class AgendaDAO {
                         rs.getString("nome_usuario"),
                         rs.getString("telefone"),
                         rs.getString("email"),
-                        rs.getDate("data_nascimento")
+                        rs.getDate("data_nascimento").toLocalDate()
                 );
                 lista.add(modelo);
             }

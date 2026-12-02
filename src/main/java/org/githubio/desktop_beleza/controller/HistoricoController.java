@@ -59,10 +59,10 @@ public class HistoricoController {
         });
         dpData.setPromptText("dd/mm/aaaa");
 
-        colData.setCellValueFactory(new PropertyValueFactory<>("dataHoraAgendamentoFormatada"));
-        colServico.setCellValueFactory(new PropertyValueFactory<>("servico"));
+        colData.setCellValueFactory(new PropertyValueFactory<>("dataFormatada"));
+        colServico.setCellValueFactory(new PropertyValueFactory<>("produto"));
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-        colHorario.setCellValueFactory(new PropertyValueFactory<>("horario"));
+        colHorario.setCellValueFactory(new PropertyValueFactory<>("horaFormatada"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
 
         tabelaAgenda.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);

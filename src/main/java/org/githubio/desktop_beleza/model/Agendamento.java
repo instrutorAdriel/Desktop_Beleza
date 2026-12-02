@@ -38,6 +38,10 @@ public class Agendamento {
         return data_hora_agendamento.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
+    public String getHoraFormatada() {
+        return data_hora_agendamento.format(DateTimeFormatter.ofPattern("HH:mm"));
+    }
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 

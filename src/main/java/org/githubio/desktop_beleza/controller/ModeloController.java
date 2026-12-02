@@ -24,7 +24,7 @@ public class ModeloController implements Initializable {
     @FXML private TableColumn<Modelo, String> colNome;
     @FXML private TableColumn<Modelo, String> colTelefone;
     @FXML private TableColumn<Modelo, String> colEmail;
-    @FXML private TableColumn<Modelo, Date> colDataNascimento;
+    @FXML private TableColumn<Modelo, String> colDataNascimento;
     @FXML private TableColumn<Modelo, Void> colAcoes;
     @FXML private TextField txtBuscar;
 
@@ -35,7 +35,6 @@ public class ModeloController implements Initializable {
         colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
         colTelefone.setCellValueFactory(new PropertyValueFactory<>("telefone"));
 
-        // Mostra o telefone com máscara na tabela (o banco continua só com números)
         colTelefone.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(String tel, boolean empty) {
@@ -45,17 +44,7 @@ public class ModeloController implements Initializable {
         });
 
         colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
-        // CORRIGIDO: o nome da propriedade é "data" (getData()), não "data_nascimento"
-        colDataNascimento.setCellValueFactory(new PropertyValueFactory<>("data"));
-        colDataNascimento.setCellFactory(column -> new TableCell<>() {
-            private final DateTimeFormatter formatoBrasileiro = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-            @Override
-            protected void updateItem(Date data, boolean empty) {
-                super.updateItem(data, empty);
-                setText(empty || data == null ? null : data.toLocalDate().format(formatoBrasileiro));
-            }
-        });
+        colDataNascimento.setCellValueFactory(new PropertyValueFactory<>("dataNascimentoFormatada"));
 
         colAcoes.setCellValueFactory(param -> new ReadOnlyObjectWrapper<>(null));
         configurarColunaAcoes();
@@ -145,7 +134,7 @@ public class ModeloController implements Initializable {
 
         // CORRIGIDO: preenche o DatePicker com a data já salva (edição)
         if (modelo.getData_nascimento() != null) {
-            dpNascimento.setValue(modelo.getData_nascimento().toLocalDate());
+            dpNascimento.setValue(modelo.getData_nascimento());
         }
 
         TextFormatter<String> nomeFormatter = new TextFormatter<>(change -> {
@@ -201,14 +190,12 @@ public class ModeloController implements Initializable {
             String telRaw = somenteNumeros(txtTel.getText());
             String email = txtEmail.getText();
 
-            // CORRIGIDO: pega o valor real do DatePicker e converte para java.sql.Date
             LocalDate dataEscolhida = dpNascimento.getValue();
-            Date dataN = (dataEscolhida != null) ? Date.valueOf(dataEscolhida) : null;
 
             if (txtNome.getText().isBlank()
                     || telRaw.isBlank()
                     || email.isBlank()
-                    || dataN == null) {
+                    || dataEscolhida == null) {
                 mostrarAlerta("Campos obrigatórios", "Preencha todos os campos antes de salvar.");
                 event.consume();
                 return;
@@ -235,7 +222,7 @@ public class ModeloController implements Initializable {
             modelo.setNome(txtNome.getText());
             modelo.setTelefone(telRaw);
             modelo.setEmail(email);
-            modelo.setData_nascimento(dataN);
+            modelo.setData_nascimento(dataEscolhida);
 
             try {
                 if (isNovo) {

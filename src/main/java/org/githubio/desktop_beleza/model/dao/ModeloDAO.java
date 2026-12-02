@@ -56,7 +56,7 @@ public class ModeloDAO {
                 try (PreparedStatement stmtModelo = conn.prepareStatement(inserirModelo)) {
                     stmtModelo.setString(1, modelo.getTelefone());
                     if (modelo.getData_nascimento() != null) {
-                        stmtModelo.setDate(2, modelo.getData_nascimento());
+                        stmtModelo.setDate(2, Date.valueOf(modelo.getData_nascimento()));
                     } else {
                         stmtModelo.setNull(2, Types.DATE);
                     }
@@ -95,7 +95,7 @@ public class ModeloDAO {
                         rs.getString("nome_usuario"),
                         rs.getString("telefone"),
                         rs.getString("email"),
-                        rs.getDate("data_nascimento")
+                        rs.getDate("data_nascimento").toLocalDate()
                 ));
             }
         } catch (SQLException e) {
@@ -132,7 +132,7 @@ public class ModeloDAO {
 
                     stmtModelo.setString(1, modelo.getTelefone());
                     if (modelo.getData_nascimento() != null) {
-                        stmtModelo.setDate(2, modelo.getData_nascimento());
+                        stmtModelo.setDate(2, Date.valueOf(modelo.getData_nascimento()));
                     } else {
                         stmtModelo.setNull(2, Types.DATE);
                     }

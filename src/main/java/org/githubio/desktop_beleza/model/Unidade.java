@@ -60,4 +60,9 @@ public class Unidade {
                 ? "Ativa"
                 : "Desativada";
     }
+
+    @Override
+    public String toString() {
+        return nome;
+    }
 }

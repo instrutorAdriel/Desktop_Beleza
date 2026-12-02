@@ -1,29 +1,34 @@
 package org.githubio.desktop_beleza.model;
 
-import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class Modelo {
     private int id;
     private String nome;
     private String telefone;
     private String email;
-    private Date data_nascimento;
+    private LocalDate data_nascimento;
 
     public Modelo() {}
 
-    public Modelo(String nome, String telefone, String email, Date data_nascimento) {
+    public Modelo(String nome, String telefone, String email, LocalDate data_nascimento) {
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
         this.data_nascimento = data_nascimento;
     }
 
-    public Modelo(int id, String nome, String telefone, String email, Date data_nascimento) {
+    public Modelo(int id, String nome, String telefone, String email, LocalDate data_nascimento) {
         this.id = id;
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
         this.data_nascimento = data_nascimento;
+    }
+
+    public String getDataNascimentoFormatada() {
+        return this.data_nascimento.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
     public int getId() { return id; }
@@ -38,6 +43,11 @@ public class Modelo {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
-    public Date getData_nascimento() {return data_nascimento;}
-    public void setData_nascimento(Date data_nascimento) {this.data_nascimento = data_nascimento;}
+    public LocalDate getData_nascimento() {return data_nascimento;}
+    public void setData_nascimento(LocalDate data_nascimento) {this.data_nascimento = data_nascimento;}
+
+    @Override
+    public String toString() {
+        return nome;
+    }
 }
