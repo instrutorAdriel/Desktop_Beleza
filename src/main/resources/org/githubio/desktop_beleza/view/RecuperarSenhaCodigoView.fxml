@@ -12,22 +12,22 @@
 
 <StackPane prefHeight="700.0" prefWidth="1100.0" styleClass="tela-base" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.RecuperarSenhaController">
     <children>
-        <HBox>
+        <HBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
             <children>
                 <VBox alignment="CENTER" spacing="18.0" HBox.hgrow="ALWAYS">
                     <padding>
                         <Insets bottom="40.0" left="45.0" right="45.0" top="40.0" />
                     </padding>
                     <children>
-                  <VBox>
+                  <VBox spacing="14.0">
                      <children>
-                              <Label styleClass="titulo-formulario" text="E-mail de Recuperacão" />
+                              <Label styleClass="titulo-formulario" text="Código" />
+                        <Label styleClass="descricao-formulario" text="Insira abaixo o código de verificação enviado ao seu e-mail." />
                      </children>
                   </VBox>
-                        <VBox spacing="6.0">
+                        <VBox spacing="14.0">
                             <children>
-                        <Label styleClass="rotulo-formulario" text="Insira seu e-mail" />
-                                <TextField fx:id="txtEmail" prefHeight="45.0" promptText="seu.email@df.senac.br" styleClass="campo-formulario" />
+                                <TextField fx:id="txtCodigo" alignment="CENTER" prefHeight="45.0" promptText="XXXXXX" styleClass="campo-formulario" />
                             </children>
                             <VBox.margin>
                                 <Insets top="10.0" />
@@ -35,8 +35,9 @@
                         </VBox>
                   <VBox spacing="10.0">
                      <children>
-                              <Button fx:id="btnEnviarCodigo" maxWidth="1.7976931348623157E308" onAction="#onEnviarCodigo" prefHeight="45.0" styleClass="botao-principal" text="Enviar Código" />
-                        <Button maxWidth="1.7976931348623157E308" onAction="#voltarParaLogin" prefHeight="45.0" styleClass="botao-secundario" text="Voltar" />
+                              <Button fx:id="btnConfirmarCodigo" maxWidth="1.7976931348623157E308" onAction="#onConfirmarCodigo" prefHeight="45.0" styleClass="botao-principal" text="Confirmar" />
+                        <Button fx:id="btnReenviarCodigo" disable="true" maxWidth="1.7976931348623157E308" onAction="#onReenviarCodigo" prefHeight="45.0" styleClass="botao-secundario" text="Reenviar código" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#voltarParaLogin" prefHeight="45.0" styleClass="botao-secundario" text="Cancelar" />
                      </children>
                   </VBox>
                     </children>
@@ -51,7 +52,7 @@
                         <Image url="@../images/senaclogo-branco.png" />
                      </image>
                   </ImageView>
-                  <Label maxWidth="460.0" styleClass="texto-decorativo" text="Beleza e Bem-estar. Sua gestão profissional." textAlignment="CENTER" wrapText="true" />
+                  <Label maxWidth="460.0" styleClass="texto-decorativo" text="Beleza e Bem-Estar. Sua gestão profissional." textAlignment="CENTER" wrapText="true" />
                </children>
             </VBox>
             </children>

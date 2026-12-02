@@ -15,6 +15,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -25,6 +26,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.githubio.desktop_beleza.model.Produto;
+import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.model.dao.DisponibilidadeDAO;
 import org.githubio.desktop_beleza.model.dao.ServicosDAO;
@@ -34,6 +36,8 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 
 public class ServicosController implements Initializable {
@@ -43,11 +47,13 @@ public class ServicosController implements Initializable {
     @FXML private TableColumn<Produto, String> colDescricao;
     @FXML private TableColumn<Produto, Void> colAcoes;
     @FXML private TextField txtBuscar;
-    @FXML private Button btnDisponibilizar;
+    @FXML private ComboBox<Unidade> cbUnidade;
 
     private final ServicosDAO dao = new ServicosDAO();
     private final UnidadeDAO unidadeDAO = new UnidadeDAO();
     private final DisponibilidadeDAO disponibilidadeDAO = new DisponibilidadeDAO();
+
+    private final Unidade todasUnidades = new Unidade(0, "Todas as unidades", null, "A");
 
     // Cache local em memória
     private final ObservableList<Produto> listaServicosCache = FXCollections.observableArrayList();
@@ -62,16 +68,49 @@ public class ServicosController implements Initializable {
         // Associa a tabela diretamente ao cache
         tabelaServicos.setItems(listaServicosCache);
 
-        // O botão "Disponibilizar agendamento" só vale para um serviço selecionado
-        btnDisponibilizar.disableProperty().bind(
-                tabelaServicos.getSelectionModel().selectedItemProperty().isNull());
+        configurarSelectUnidade();
 
-        // Carrega do banco de dados APENAS 1 VEZ
+        // Carrega os serviços conforme a unidade selecionada
         carregarDadosDoBanco();
     }
 
+    private void configurarSelectUnidade() {
+        cbUnidade.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Unidade unidade) {
+                return unidade == null ? "" : unidade.getNome();
+            }
+
+            @Override
+            public Unidade fromString(String texto) {
+                return null;
+            }
+        });
+
+        List<Unidade> unidades = new ArrayList<>();
+        unidades.add(todasUnidades);
+        unidades.addAll(unidadeDAO.listarTodas());
+        cbUnidade.setItems(FXCollections.observableArrayList(unidades));
+
+        // Ao trocar a unidade, recarrega apenas os serviços vinculados a ela
+        cbUnidade.valueProperty().addListener((obs, anterior, atual) -> {
+            carregarDadosDoBanco();
+            buscar(); // mantém o texto da busca aplicado
+        });
+
+        cbUnidade.getSelectionModel().select(todasUnidades);
+    }
+
+    private Unidade unidadeSelecionada() {
+        Unidade u = cbUnidade == null ? null : cbUnidade.getValue();
+        return (u == null || u.getId() == 0) ? null : u;
+    }
+
     private void carregarDadosDoBanco() {
-        listaServicosCache.setAll(dao.lerTodos());
+        Unidade unidade = unidadeSelecionada();
+        listaServicosCache.setAll(unidade == null
+                ? dao.lerTodos()
+                : dao.lerPorUnidade(unidade.getId()));
     }
 
     @FXML
@@ -95,6 +134,13 @@ public class ServicosController implements Initializable {
 
                 // Insere no Banco
                 dao.inserir(novoProduto);
+
+                // Com uma unidade selecionada, o novo serviço já nasce vinculado a ela
+                // (senão ele sumiria da lista filtrada)
+                Unidade unidade = unidadeSelecionada();
+                if (unidade != null) {
+                    unidadeDAO.vincularServico(unidade.getId(), novoProduto.getId());
+                }
 
                 // Adiciona direto no Cache da memória (sem ler todos do banco)
                 listaServicosCache.add(novoProduto);
@@ -359,6 +405,15 @@ public class ServicosController implements Initializable {
                 }
             }
         });
+    }
+
+    @FXML
+    private void disponibilizarAgendamento() {
+        // TODO: ligar à tela/fluxo de disponibilização de agenda quando existir
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setHeaderText(null);
+        alert.setContentText("Funcionalidade de disponibilizar agendamento ainda não implementada.");
+        alert.showAndWait();
     }
 
     @FXML
