@@ -16,9 +16,16 @@ import java.net.URL;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ResourceBundle;
 
 public class ModeloController implements Initializable {
+
+    private static final int IDADE_MINIMA_MODELO = 14;
+    private static final int IDADE_MAXIMA_MODELO = 120;
+    private static final DateTimeFormatter FORMATO_DATA_NASCIMENTO =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     @FXML private TableView<Modelo> tabelaModelos;
     @FXML private TableColumn<Modelo, String> colNome;
@@ -109,6 +116,80 @@ public class ModeloController implements Initializable {
         txtEmail.getStyleClass().add("model-dialog-field");
         dpNascimento.getStyleClass().add("model-dialog-field");
         dpNascimento.setMaxWidth(Double.MAX_VALUE);
+        dpNascimento.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(LocalDate data) {
+                return data == null ? "" : FORMATO_DATA_NASCIMENTO.format(data);
+            }
+
+            @Override
+            public LocalDate fromString(String texto) {
+                if (texto == null || texto.isBlank()) {
+                    return null;
+                }
+                return LocalDate.parse(texto.trim(), FORMATO_DATA_NASCIMENTO);
+            }
+        });
+        dpNascimento.getEditor().setTextFormatter(new TextFormatter<>(change -> {
+            if (!change.isContentChange()) {
+                return change;
+            }
+
+            String textoNovo = change.getControlNewText();
+            int posicaoCursor = Math.min(change.getCaretPosition(), textoNovo.length());
+            int digitosAntesDoCursor = contarDigitos(textoNovo, posicaoCursor);
+
+            String textoOriginal = change.getControlText();
+            int inicioRemocao = change.getRangeStart();
+            int fimRemocao = change.getRangeEnd();
+            boolean apagouSomenteBarra = change.getText().isEmpty()
+                    && fimRemocao == inicioRemocao + 1
+                    && textoOriginal.charAt(inicioRemocao) == '/'
+                    && contarDigitos(textoOriginal, fimRemocao)
+                    == contarDigitos(textoOriginal, inicioRemocao);
+
+            if (apagouSomenteBarra) {
+                boolean backspace = change.getControlCaretPosition() > inicioRemocao;
+                int indiceDigito = backspace
+                        ? contarDigitos(textoOriginal, inicioRemocao) - 1
+                        : contarDigitos(textoOriginal, fimRemocao);
+                StringBuilder digitosOriginais = new StringBuilder(textoOriginal.replaceAll("\\D", ""));
+                if (indiceDigito >= 0 && indiceDigito < digitosOriginais.length()) {
+                    digitosOriginais.deleteCharAt(indiceDigito);
+                    textoNovo = digitosOriginais.toString();
+                    digitosAntesDoCursor = Math.max(0,
+                            contarDigitos(textoOriginal, change.getControlCaretPosition())
+                                    - (backspace ? 1 : 0));
+                }
+            }
+
+            String digitos = textoNovo.replaceAll("\\D", "");
+            if (digitos.length() > 8) {
+                digitos = digitos.substring(0, 8);
+            }
+
+            StringBuilder formatada = new StringBuilder(digitos);
+            if (digitos.length() >= 2) {
+                formatada.insert(2, '/');
+            }
+            if (digitos.length() >= 4) {
+                formatada.insert(5, '/');
+            }
+
+            int cursorFormatado = digitosAntesDoCursor;
+            if (digitosAntesDoCursor >= 2 && digitos.length() >= 2) {
+                cursorFormatado++;
+            }
+            if (digitosAntesDoCursor >= 4 && digitos.length() >= 4) {
+                cursorFormatado++;
+            }
+
+            change.setRange(0, change.getControlText().length());
+            change.setText(formatada.toString());
+            change.setCaretPosition(Math.min(cursorFormatado, formatada.length()));
+            change.setAnchor(Math.min(cursorFormatado, formatada.length()));
+            return change;
+        }));
 
         dpNascimento.setDayCellFactory(picker -> new DateCell() {
             @Override
@@ -189,14 +270,23 @@ public class ModeloController implements Initializable {
             // Só os números, sem parênteses, espaços e hífen
             String telRaw = somenteNumeros(txtTel.getText());
             String email = txtEmail.getText();
-
-            LocalDate dataEscolhida = dpNascimento.getValue();
+            String dataDigitada = dpNascimento.getEditor().getText().trim();
 
             if (txtNome.getText().isBlank()
                     || telRaw.isBlank()
                     || email.isBlank()
-                    || dataEscolhida == null) {
+                    || dataDigitada.isBlank()) {
                 mostrarAlerta("Campos obrigatórios", "Preencha todos os campos antes de salvar.");
+                event.consume();
+                return;
+            }
+
+            LocalDate dataEscolhida;
+            try {
+                dataEscolhida = LocalDate.parse(dataDigitada, FORMATO_DATA_NASCIMENTO);
+            } catch (DateTimeParseException ex) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Data inválida",
+                        "Informe uma data de nascimento válida no formato dd/MM/aaaa.");
                 event.consume();
                 return;
             }
@@ -213,8 +303,17 @@ public class ModeloController implements Initializable {
                 return;
             }
 
-            if (dataEscolhida.isAfter(LocalDate.now())) {
-                mostrarAlerta("Erro na Data", "A data de nascimento não pode ser maior que a data de hoje.");
+            LocalDate hoje = LocalDate.now();
+            if (dataEscolhida.isAfter(hoje.minusYears(IDADE_MINIMA_MODELO))) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Idade mínima não atendida",
+                        "O modelo deve ter pelo menos " + IDADE_MINIMA_MODELO + " anos completos.");
+                event.consume();
+                return;
+            }
+
+            if (dataEscolhida.isBefore(hoje.minusYears(IDADE_MAXIMA_MODELO))) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Idade inválida",
+                        "A idade máxima permitida para o modelo é de " + IDADE_MAXIMA_MODELO + " anos.");
                 event.consume();
                 return;
             }
@@ -231,6 +330,10 @@ public class ModeloController implements Initializable {
                     dao.atualizar(modelo);
                 }
                 atualizarTabela();
+                if (isNovo) {
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "Cadastro concluído",
+                            "Modelo cadastrado com sucesso.");
+                }
             } catch (RuntimeException ex) {
                 event.consume();
                 Throwable causa = ex;
@@ -271,8 +374,19 @@ public class ModeloController implements Initializable {
         return s == null ? "" : s.replaceAll("\\D", "");
     }
 
+    private int contarDigitos(String texto, int fim) {
+        return (int) texto.substring(0, Math.min(fim, texto.length()))
+                .chars()
+                .filter(Character::isDigit)
+                .count();
+    }
+
     private void mostrarAlerta(String titulo, String mensagem) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
+        mostrarAlerta(Alert.AlertType.WARNING, titulo, mensagem);
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
+        Alert alert = new Alert(tipo);
         javafx.stage.Window owner = javafx.stage.Window.getWindows().stream()
                 .filter(javafx.stage.Window::isFocused)
                 .findFirst()
