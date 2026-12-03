@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="ef6b6d75-1515-4f39-bf12-5fe62f4f23f9" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/githubio/desktop_beleza/controller/ModeloController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/githubio/desktop_beleza/controller/ModeloController.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,8 +29,8 @@
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/instrutorAdriel/Desktop_Beleza.git&quot;,
-    &quot;accountId&quot;: &quot;c71a6ab5-9acc-4313-92c2-abc9fd938fa8&quot;
+    &quot;url&quot;: &quot;https://github.com/instrutorAdriel/Desktop_Beleza&quot;,
+    &quot;accountId&quot;: &quot;6aa7bdea-a697-4b04-9af1-4929af0a299a&quot;
   }
 }</component>
   <component name="McpProjectServerCommands">
@@ -38,61 +39,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.895560419081957E-5" />
-      <entry key="MS500" value="0.21714110669906964" />
-      <entry key="S2" value="3.829678956998525" />
-      <entry key="S5" value="13.514955089611556" />
-      <entry key="S10" value="28.685876793860576" />
-      <entry key="S30" value="56.2466794682977" />
-      <entry key="S60" value="75.06489099714679" />
-      <entry key="M2" value="107.84596773795721" />
-      <entry key="M5" value="192.17427140888807" />
-      <entry key="M10" value="280.54406807385726" />
-      <entry key="M15" value="328.84458838971983" />
-      <entry key="M30" value="392.44752746755665" />
-      <entry key="H1" value="431.6739013347383" />
-      <entry key="H2" value="453.51235945158385" />
-      <entry key="H4" value="465.0416821974511" />
-      <entry key="D1" value="474.97641796843277" />
-      <entry key="W1" value="476.71015937978" />
+      <entry key="MS100" value="1.9784930052694756" />
+      <entry key="MS500" value="5.297012277656068" />
+      <entry key="S2" value="17.62002714091405" />
+      <entry key="S5" value="38.49244687951629" />
+      <entry key="S10" value="63.300239904934585" />
+      <entry key="S30" value="101.01396420693908" />
+      <entry key="S60" value="123.45247398868143" />
+      <entry key="M2" value="152.56460551670742" />
+      <entry key="M5" value="220.9648949061078" />
+      <entry key="M10" value="302.39745782070355" />
+      <entry key="M15" value="365.90994733351823" />
+      <entry key="M30" value="576.3821638402317" />
+      <entry key="H1" value="937.6915701397189" />
+      <entry key="H2" value="1308.9376920898344" />
+      <entry key="H4" value="1580.5601993108694" />
+      <entry key="D1" value="1868.4072123512537" />
+      <entry key="W1" value="1924.4508897348132" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.000000052056973" />
-      <entry key="S60" value="1.0002281599724803" />
-      <entry key="M2" value="1.0151049651598514" />
-      <entry key="M5" value="1.1869166079709408" />
-      <entry key="M10" value="1.4323385339880546" />
-      <entry key="M15" value="1.5717628892898183" />
-      <entry key="M30" value="1.7561500441643971" />
-      <entry key="H1" value="1.8695688840824505" />
-      <entry key="H2" value="1.9325067742823347" />
-      <entry key="H4" value="1.96566390337546" />
-      <entry key="D1" value="1.9941936836200869" />
-      <entry key="W1" value="1.9991684547012407" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="1.2573029572647876E-172" />
+      <entry key="S30" value="5.00971863554403E-58" />
+      <entry key="S60" value="2.2387506940159577E-29" />
+      <entry key="M2" value="4.802465792668714E-15" />
+      <entry key="M5" value="2.210047143936869E-6" />
+      <entry key="M10" value="0.0019545030003714032" />
+      <entry key="M15" value="0.01933663090531888" />
+      <entry key="M30" value="0.19478634454796662" />
+      <entry key="H1" value="0.622644155040367" />
+      <entry key="H2" value="1.1152449031451495" />
+      <entry key="H4" value="1.4932546423934512" />
+      <entry key="D1" value="1.9048967383667754" />
+      <entry key="W1" value="1.9861274747368904" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.014681052466115568" />
-      <entry key="MS500" value="0.5730615535415714" />
-      <entry key="S2" value="4.454353534049772" />
-      <entry key="S5" value="14.30575466924199" />
-      <entry key="S10" value="29.561512738641103" />
-      <entry key="S30" value="57.19610346732136" />
-      <entry key="S60" value="76.0373076871209" />
-      <entry key="M2" value="108.84510555192193" />
-      <entry key="M5" value="193.3517460415237" />
-      <entry key="M10" value="281.9697934914421" />
-      <entry key="M15" value="330.4112288305304" />
-      <entry key="M30" value="394.2006408240765" />
-      <entry key="H1" value="433.541804351087" />
-      <entry key="H2" value="455.4439921312752" />
-      <entry key="H4" value="467.00689817780216" />
-      <entry key="D1" value="476.97053543545417" />
-      <entry key="W1" value="478.7093169074246" />
+      <entry key="MS100" value="1.9348192763960566" />
+      <entry key="MS500" value="5.2676518781397395" />
+      <entry key="S2" value="17.59313877811284" />
+      <entry key="S5" value="38.46863524701333" />
+      <entry key="S10" value="63.28057409337596" />
+      <entry key="S30" value="101.00346466078052" />
+      <entry key="S60" value="123.44599337236748" />
+      <entry key="M2" value="152.56030941280864" />
+      <entry key="M5" value="220.96153167986608" />
+      <entry key="M10" value="302.3966758080701" />
+      <entry key="M15" value="365.92694428485186" />
+      <entry key="M30" value="576.5749356748435" />
+      <entry key="H1" value="938.3124460174356" />
+      <entry key="H2" value="1310.0516476100054" />
+      <entry key="H4" value="1582.0526581009435" />
+      <entry key="D1" value="1870.3119494161922" />
+      <entry key="W1" value="1926.4369936423486" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -114,21 +115,22 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "style/titulos",
+    "git-widget-placeholder": "fix/validar-data-modelo",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.intellij.air.settings.ai.providers",
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-cffe25b9f5b3-intellij.indexing.shared.core-IU-253.28294.334" />
-        <option value="bundled-js-predefined-d6986cc7102b-c7e53b3be11b-JavaScript-IU-253.28294.334" />
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10968.63" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10968.63" />
       </set>
     </attachedChunks>
   </component>
@@ -156,5 +158,9 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>
