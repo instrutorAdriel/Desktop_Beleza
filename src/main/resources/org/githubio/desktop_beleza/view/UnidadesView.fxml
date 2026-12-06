@@ -15,7 +15,6 @@
       <Label styleClass="title-1" text="Unidades SENAC" />
       <HBox spacing="16.0" VBox.vgrow="ALWAYS">
          <children>
-            <!-- A tabela recebe HBox.hgrow="ALWAYS" para ocupar todo o espaço restante -->
             <TableView fx:id="tabelaUnidades" styleClass="striped" HBox.hgrow="ALWAYS">
                <columns>
                   <TableColumn fx:id="colNome" prefWidth="220.0" reorderable="false" text="Nome da Unidade" />
