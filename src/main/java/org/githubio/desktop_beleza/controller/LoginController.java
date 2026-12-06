@@ -26,17 +26,8 @@ import org.githubio.desktop_beleza.model.dao.LoginDAO;
 
 public class LoginController {
 
-    // =====================================================================
-    // 1) CONSTANTES
-    // =====================================================================
-
-    // Apenas e-mails institucionais acessam o Desktop (mesmo padrão do cadastro)
     private static final Pattern EMAIL_INSTITUCIONAL =
             Pattern.compile("^[a-zA-Z0-9._%+-]+@df\\.senac\\.br$", Pattern.CASE_INSENSITIVE);
-
-    // =====================================================================
-    // 2) COMPONENTES DO FXML (os nomes precisam bater com os fx:id do LoginView.fxml)
-    // =====================================================================
 
     @FXML private TextField Email;
     @FXML private PasswordField Senha;
@@ -44,28 +35,15 @@ public class LoginController {
     @FXML private Button btnToggleNovaSenha; // CORRIGIDO: antes era btnToggleSenha (não batia com o FXML)
     @FXML private ImageView imgOlho;
 
-    // =====================================================================
-    // 3) ESTADO DA TELA
-    // =====================================================================
-
     private boolean senhaEstaVisivel = false;
 
     // Trava para impedir login duplo enquanto uma autenticação está em andamento
     private boolean autenticando = false;
 
-    // =====================================================================
-    // 4) INICIALIZAÇÃO
-    // =====================================================================
-
     @FXML
     private void initialize() {
-        // Os dois campos de senha ficam sempre com o mesmo texto
         SenhaVisivel.textProperty().bindBidirectional(Senha.textProperty());
     }
-
-    // =====================================================================
-    // 5) NAVEGAÇÃO ENTRE TELAS
-    // =====================================================================
 
     @FXML
     protected void irParaCadastro() throws IOException {
@@ -76,10 +54,6 @@ public class LoginController {
     protected void irParaAtualizarSenha() throws IOException {
         MainApplication.setRoot("RecuperarSenhaEmailView");
     }
-
-    // =====================================================================
-    // 6) OLHINHO DA SENHA
-    // =====================================================================
 
     @FXML
     protected void alternarVisibilidadeSenha() {
@@ -98,16 +72,11 @@ public class LoginController {
         imgOlho.setImage(new Image(getClass().getResourceAsStream(imagemOlho)));
     }
 
-    // =====================================================================
-    // 7) LOGIN (o método do botão "Login")
-    // =====================================================================
-
     @FXML
     protected void onLoginButtonClick() {
         String emailDigitado = Email.getText().trim();
         String senhaDigitada = Senha.getText();
 
-        // ---- 7.1) Validações rápidas (rodam na thread da UI, não precisam de Task) ----
         if (emailDigitado.isEmpty()) {
             mostrarErro("Campo e-mail está em branco",
                     "O campo e-mail está em branco. Por favor insira o seu e-mail.");
@@ -124,17 +93,13 @@ public class LoginController {
             return;
         }
 
-        // ---- 7.2) Trava contra clique duplo ----
         if (autenticando) {
             return;
         }
         autenticando = true;
 
-        // ---- 7.3) Cria o popup "Autenticando..." (ainda não aparece) ----
         Stage popupLoading = criarPopupLoading();
 
-        // ---- 7.4) Task: consulta ao banco em BACKGROUND ----
-        // REGRA: dentro do call() NUNCA mexa em tela (Label, Alert, Stage, setRoot...).
         Task<Boolean> tarefaLogin = new Task<>() {
             @Override
             protected Boolean call() {
@@ -142,7 +107,6 @@ public class LoginController {
             }
         };
 
-        // ---- 7.5) Quando a consulta termina (já volta na thread da UI) ----
         tarefaLogin.setOnSucceeded(evento -> {
             autenticando = false;
 
@@ -151,7 +115,7 @@ public class LoginController {
                 // O popup continua aberto e só fecha quando a agenda estiver pronta.
                 MainApplication.setUsuario(emailDigitado);
                 MainApplication.setRootAsync(
-                        "VisaoGeralAgendamentoView",
+                        "MainView",
                         popupLoading::close,              // sucesso: fecha o popup
                         erroCarga -> {                    // falha ao carregar a agenda
                             popupLoading.close();
@@ -159,7 +123,6 @@ public class LoginController {
                             new Alert(Alert.AlertType.ERROR, "Não foi possível abrir a agenda.").showAndWait();
                         });
             } else {
-                // Credenciais erradas: fecha o popup e avisa
                 popupLoading.close();
                 Alert alerta = new Alert(Alert.AlertType.WARNING);
                 alerta.setTitle("Informações incorretas");
@@ -169,7 +132,6 @@ public class LoginController {
             }
         });
 
-        // ---- 7.6) Se a consulta lançou exceção (banco fora do ar, rede, etc.) ----
         tarefaLogin.setOnFailed(evento -> {
             popupLoading.close();
             autenticando = false;
@@ -178,16 +140,11 @@ public class LoginController {
             mostrarErro("Erro ao autenticar", "Não foi possível realizar o login. Tente novamente.");
         });
 
-        // ---- 7.7) Dispara: mostra o popup ANTES e depois inicia a thread ----
         popupLoading.show(); // show(), nunca showAndWait()
         Thread threadLogin = new Thread(tarefaLogin);
         threadLogin.setDaemon(true); // não impede o app de fechar
         threadLogin.start();
     }
-
-    // =====================================================================
-    // 8) MÉTODOS AUXILIARES (sempre DENTRO da classe, fora dos outros métodos)
-    // =====================================================================
 
     // Evita repetir o mesmo bloco de Alert de erro várias vezes
     private void mostrarErro(String titulo, String mensagem) {

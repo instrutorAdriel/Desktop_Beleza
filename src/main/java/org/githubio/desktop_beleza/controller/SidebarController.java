@@ -1,32 +1,56 @@
 package org.githubio.desktop_beleza.controller;
 
-import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.util.ViewNavigator;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import org.githubio.desktop_beleza.MainApplication;
+import org.githubio.desktop_beleza.util.Tela;
+import org.githubio.desktop_beleza.util.ViewNavigator;
 
 import java.io.IOException;
+import java.util.List;
 
 public class SidebarController {
 
-    @FXML public void navegarAgenda() {
-        ViewNavigator.loadView("VisaoGeralAgendamentoView.fxml");
+    @FXML private Button btnDashboard;
+    @FXML private Button btnUnidades;
+    @FXML private Button btnTurmas;
+    @FXML private Button btnModelos;
+    @FXML private Button btnProcedimentos;
+    @FXML private Button btnHistorico;
+
+    private List<Button> botoesMenu;
+
+    @FXML
+    public void initialize() {
+        botoesMenu = List.of(btnDashboard, btnUnidades, btnTurmas, btnModelos, btnProcedimentos, btnHistorico);
+        marcarAtivo(btnDashboard);
     }
 
-    @FXML public void navegarTurmas() {
-        ViewNavigator.loadView("GerenciamentoTurmasView.fxml");
+    @FXML public void navegarDashboard()     { trocar(Tela.DASHBOARD, btnDashboard); }
+    @FXML public void navegarUnidades()      { trocar(Tela.UNIDADES, btnUnidades); }
+    @FXML public void navegarTurmas()        { trocar(Tela.TURMAS, btnTurmas); }
+    @FXML public void navegarModelos()       { trocar(Tela.MODELOS, btnModelos); }
+    @FXML public void navegarProcedimentos() { trocar(Tela.PROCEDIMENTOS, btnProcedimentos); }
+    @FXML public void navegarHistorico()     { trocar(Tela.HISTORICO, btnHistorico); }
+
+    private void trocar(Tela tela, Button botaoClicado) {
+        marcarAtivo(botaoClicado);
+        ViewNavigator.navegarPara(tela);
     }
 
-    @FXML public void navegarServicos() {
-        ViewNavigator.loadView("ServicosView.fxml");
+    private void marcarAtivo(Button ativo) {
+        for (Button btn : botoesMenu) {
+            btn.getStyleClass().remove("active");
+        }
+        if (ativo != null && !ativo.getStyleClass().contains("active")) {
+            ativo.getStyleClass().add("active");
+        }
     }
 
-    @FXML public void navegarModelos() {
-        ViewNavigator.loadView("GerenciamentoModeloView.fxml");
-    }
-
-    @FXML public void logout() {
+    @FXML
+    public void logout() {
         ViewNavigator.clearCache();
-        MainApplication.setUsuario(null); // ADICIONAR ESTA LINHA
+        MainApplication.setUsuario("");
         try {
             MainApplication.setRoot("LoginView");
         } catch (IOException e) {
