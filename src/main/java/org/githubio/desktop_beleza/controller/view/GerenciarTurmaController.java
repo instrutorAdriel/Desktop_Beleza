@@ -144,7 +144,7 @@ public class GerenciarTurmaController {
 
     private void abrirFormularioTurma(Turma turmaParaEditar) {
         try {
-            FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("forms/RegistrarTurmaForm.fxml"));
+            FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("forms/TurmaForm.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
 
             CadastroTurmaController formController = fxmlLoader.getController();

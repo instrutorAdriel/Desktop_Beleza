@@ -16,7 +16,7 @@
         <VBox spacing="4.0">
             <children>
                 <Label styleClass="title-2" text="Nova Turma" />
-                <Label styleClass="text-muted" text="Preencha os dados para cadastrar uma turma prática." />
+                <Label styleClass="text-muted" text="Preencha os dados para cadastrar uma turma." />
             </children>
         </VBox>
         <VBox spacing="6.0">
