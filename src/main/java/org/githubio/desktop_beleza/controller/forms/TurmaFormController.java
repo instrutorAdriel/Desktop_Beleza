@@ -20,7 +20,7 @@ import org.githubio.desktop_beleza.util.AlertaUtil;
 
 import java.sql.SQLException;
 
-public class CadastroTurmaController {
+public class TurmaFormController {
 
     @FXML private TextField txtNomeTurma;
     @FXML private ComboBox<Turno> cbTurno;

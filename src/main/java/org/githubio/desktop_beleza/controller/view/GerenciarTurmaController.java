@@ -14,7 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.controller.forms.CadastroTurmaController;
+import org.githubio.desktop_beleza.controller.forms.TurmaFormController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Turma;
 import org.githubio.desktop_beleza.model.enums.Turno;
@@ -147,7 +147,7 @@ public class GerenciarTurmaController {
             FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("forms/TurmaForm.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
 
-            CadastroTurmaController formController = fxmlLoader.getController();
+            TurmaFormController formController = fxmlLoader.getController();
             if (turmaParaEditar != null) {
                 formController.setTurmaEdicao(turmaParaEditar);
             }
