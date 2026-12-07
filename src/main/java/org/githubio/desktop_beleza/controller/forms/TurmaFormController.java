@@ -82,6 +82,7 @@ public class TurmaFormController {
                         .findFirst()
                         .ifPresent(cbInstrutor::setValue);
             }
+            cbInstrutor.setValue(turmaEdicao.getInstrutor());
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar a lista de instrutores.");
         }
@@ -115,7 +116,7 @@ public class TurmaFormController {
                 turmaEdicao.setNome_turma(txtNomeTurma.getText());
                 turmaEdicao.setTurno(cbTurno.getValue());
                 if (cbInstrutor != null) {
-                    turmaEdicao.setInstrutor(MainApplication.getInstrutor());
+                    turmaEdicao.setInstrutor(cbInstrutor.getValue());
                 }
                 if (cbStatus != null) {
                     turmaEdicao.setSituacao("Ativo".equals(cbStatus.getValue()) ? 'A' : 'C');
