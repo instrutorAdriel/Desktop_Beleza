@@ -2,6 +2,7 @@ package org.githubio.desktop_beleza.controller.view;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
@@ -12,11 +13,14 @@ import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.service.AgendamentoService;
+import org.githubio.desktop_beleza.util.AlertaUtil;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class HistoricoController {
 
@@ -34,18 +38,70 @@ public class HistoricoController {
 
     private final AgendamentoService agendamentoService = new AgendamentoService();
 
+    private final Unidade todasUnidades = new Unidade(0, "Todas as Unidades", null, "A");
+    private final Produto todosProcedimentos = new Produto(0, "Todos os Procedimentos", null);
+
     @FXML
     public void initialize() {
-        try {
-            txtProduto.getItems().addAll(agendamentoService.listarProdutos());
-            txtProduto.getSelectionModel().selectFirst();
+        carregarCombosFiltro();
+        configurarDatePicker();
+        configurarTabela();
+        atualizarTabela();
+    }
 
-            cbUnidade.getItems().addAll(agendamentoService.listarUnidades());
-            cbUnidade.getSelectionModel().selectFirst();
+    private void carregarCombosFiltro() {
+        cbUnidade.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Unidade unidade) {
+                return unidade == null ? "" : unidade.getNome();
+            }
+
+            @Override
+            public Unidade fromString(String texto) {
+                return null;
+            }
+        });
+
+        txtProduto.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Produto produto) {
+                return produto == null ? "" : produto.getNome();
+            }
+
+            @Override
+            public Produto fromString(String texto) {
+                return null;
+            }
+        });
+
+        List<Unidade> unidades = new ArrayList<>();
+        unidades.add(todasUnidades);
+
+        List<Produto> produtos = new ArrayList<>();
+        produtos.add(todosProcedimentos);
+
+        try {
+            unidades.addAll(agendamentoService.listarUnidades());
+            produtos.addAll(agendamentoService.listarProdutos());
         } catch (SQLException e) {
-            System.err.println("Ocorreu um erro ao inicializar produtos e unidades: " + e.getMessage());
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.ERROR,
+                    "Erro ao Carregar Filtros",
+                    "Não foi possível carregar as unidades e procedimentos: " + e.getMessage()
+            );
         }
 
+        cbUnidade.setItems(FXCollections.observableArrayList(unidades));
+        cbUnidade.getSelectionModel().select(todasUnidades);
+
+        txtProduto.setItems(FXCollections.observableArrayList(produtos));
+        txtProduto.getSelectionModel().select(todosProcedimentos);
+
+        cbUnidade.valueProperty().addListener((obs, anterior, atual) -> atualizarTabela());
+        txtProduto.valueProperty().addListener((obs, anterior, atual) -> atualizarTabela());
+    }
+
+    private void configurarDatePicker() {
         dpData.setConverter(new StringConverter<>() {
             @Override
             public String toString(LocalDate data) {
@@ -63,15 +119,14 @@ public class HistoricoController {
             }
         });
         dpData.setPromptText("dd/mm/aaaa");
+    }
 
+    private void configurarTabela() {
         colData.setCellValueFactory(new PropertyValueFactory<>("dataFormatada"));
         colServico.setCellValueFactory(new PropertyValueFactory<>("produto"));
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
         colHorario.setCellValueFactory(new PropertyValueFactory<>("horaFormatada"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
-
-        tabelaAgenda.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        atualizarTabela();
     }
 
     @FXML
@@ -83,27 +138,28 @@ public class HistoricoController {
     protected void onLimparFiltroClick() {
         dpData.setValue(null);
         dpData.getEditor().clear();
-        txtProduto.getSelectionModel().selectFirst();
-        cbUnidade.getSelectionModel().selectFirst();
+        cbUnidade.getSelectionModel().select(todasUnidades);
+        txtProduto.getSelectionModel().select(todosProcedimentos);
         atualizarTabela();
     }
 
     private void atualizarTabela() {
         try {
-            String unidade = cbUnidade.getValue() == null ? null : cbUnidade.getValue().getNome();
-            String servico = txtProduto.getValue() == null ? null : txtProduto.getValue().getNome();
-            tabelaAgenda.setItems(FXCollections.observableArrayList(
-                    agendamentoService.buscarHistorico(dpData.getValue(), unidade, servico)));
-        } catch (SQLException e) {
-            System.err.println("Erro ao buscar histórico: " + e.getMessage());
-        }
-    }
+            Unidade unidadeSel = cbUnidade.getValue();
+            Produto produtoSel = txtProduto.getValue();
 
-    private String paraDataBr(String iso) {
-        try {
-            return LocalDate.parse(iso).format(FMT_BR);
-        } catch (Exception e) {
-            return iso;
+            String unidade = (unidadeSel == null || unidadeSel.getId() == 0) ? null : unidadeSel.getNome();
+            String servico = (produtoSel == null || produtoSel.getId() == 0) ? null : produtoSel.getNome();
+
+            tabelaAgenda.setItems(FXCollections.observableArrayList(
+                    agendamentoService.buscarHistorico(dpData.getValue(), unidade, servico)
+            ));
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.ERROR,
+                    "Erro ao Buscar Histórico",
+                    "Não foi possível carregar o histórico de procedimentos: " + e.getMessage()
+            );
         }
     }
 }
