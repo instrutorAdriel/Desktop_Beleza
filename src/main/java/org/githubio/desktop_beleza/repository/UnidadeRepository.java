@@ -14,7 +14,7 @@ import java.util.List;
 
 public class UnidadeRepository {
 
-    public List<Unidade> listarTodas() throws SQLException {
+    public List<Unidade> listarTodasUnidades() throws SQLException {
         String sql = "SELECT id_unidade, nome_unidade, endereco, situacao FROM unidade ORDER BY nome_unidade";
         List<Unidade> unidades = new ArrayList<>();
 
@@ -32,6 +32,26 @@ public class UnidadeRepository {
             }
         }
         return unidades;
+    }
+
+    public List<Produto> listarTodosProdutos() throws SQLException {
+        String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto";
+        List<Produto> produtos = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                produtos.add(new Produto(
+                        rs.getInt("id_produto"),
+                        rs.getString("nome_produto"),
+                        rs.getString("descricao")
+                ));
+            }
+        }
+
+        return produtos;
     }
 
     public boolean existeNomeUnidade(String nomeUnidade, Integer idIgnorar) throws SQLException {

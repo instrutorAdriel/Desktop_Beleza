@@ -77,7 +77,7 @@ public class ServicosController implements Initializable {
         List<Unidade> unidades = new ArrayList<>();
         unidades.add(todasUnidades);
         try {
-            unidades.addAll(unidadeService.listarTodas());
+            unidades.addAll(unidadeService.listarTodasUnidades());
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro ao Carregar Unidades", "Não foi possível listar as unidades: " + e.getMessage());
         }

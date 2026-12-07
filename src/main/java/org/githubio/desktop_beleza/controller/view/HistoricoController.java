@@ -11,8 +11,9 @@ import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
-import org.githubio.desktop_beleza.model.dao.AgendaDAO;
+import org.githubio.desktop_beleza.service.AgendamentoService;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -31,15 +32,19 @@ public class HistoricoController {
     @FXML private TableColumn<Agendamento, String> colHorario;
     @FXML private TableColumn<Agendamento, String> colStatus;
 
-    private final AgendaDAO dao = new AgendaDAO();
+    private final AgendamentoService agendamentoService = new AgendamentoService();
 
     @FXML
     public void initialize() {
-        txtProduto.getItems().addAll(dao.listarProdutos());
-        txtProduto.getSelectionModel().selectFirst();
+        try {
+            txtProduto.getItems().addAll(agendamentoService.listarProdutos());
+            txtProduto.getSelectionModel().selectFirst();
 
-        cbUnidade.getItems().addAll(dao.listarUnidades());
-        cbUnidade.getSelectionModel().selectFirst();
+            cbUnidade.getItems().addAll(agendamentoService.listarUnidades());
+            cbUnidade.getSelectionModel().selectFirst();
+        } catch (SQLException e) {
+            System.err.println("Ocorreu um erro ao inicializar produtos e unidades: " + e.getMessage());
+        }
 
         dpData.setConverter(new StringConverter<>() {
             @Override
@@ -84,10 +89,14 @@ public class HistoricoController {
     }
 
     private void atualizarTabela() {
-        String unidade = cbUnidade.getValue() == null ? null : cbUnidade.getValue().getNome();
-        String servico = txtProduto.getValue() == null ? null : txtProduto.getValue().getNome();
-        tabelaAgenda.setItems(FXCollections.observableArrayList(
-                dao.buscarHistorico(dpData.getValue(), unidade, servico)));
+        try {
+            String unidade = cbUnidade.getValue() == null ? null : cbUnidade.getValue().getNome();
+            String servico = txtProduto.getValue() == null ? null : txtProduto.getValue().getNome();
+            tabelaAgenda.setItems(FXCollections.observableArrayList(
+                    agendamentoService.buscarHistorico(dpData.getValue(), unidade, servico)));
+        } catch (SQLException e) {
+            System.err.println("Erro ao buscar histórico: " + e.getMessage());
+        }
     }
 
     private String paraDataBr(String iso) {

@@ -15,7 +15,6 @@ import org.githubio.desktop_beleza.controller.forms.DisponibilizarServicoFormCon
 import org.githubio.desktop_beleza.controller.forms.VinculoServicoUnidadeFormController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Unidade;
-import org.githubio.desktop_beleza.model.dao.ServicosDAO;
 import org.githubio.desktop_beleza.service.UnidadeService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
 
@@ -77,7 +76,7 @@ public class UnidadeController implements Initializable {
 
     private void carregarTabela() {
         try {
-            tabelaUnidades.setItems(FXCollections.observableArrayList(unidadeService.listarTodas()));
+            tabelaUnidades.setItems(FXCollections.observableArrayList(unidadeService.listarTodasUnidades()));
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível carregar as unidades: " + e.getMessage());
         }
@@ -160,8 +159,8 @@ public class UnidadeController implements Initializable {
             Parent root = loader.load();
 
             VinculoServicoUnidadeFormController controller = loader.getController();
-            controller.setUnidades(unidadeService.listarTodas());
-            controller.setServicos(new ServicosDAO().lerTodos());
+            controller.setUnidades(unidadeService.listarTodasUnidades());
+            controller.setServicos(unidadeService.listarTodosProdutos());
             controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());
 
             Stage stage = new Stage();

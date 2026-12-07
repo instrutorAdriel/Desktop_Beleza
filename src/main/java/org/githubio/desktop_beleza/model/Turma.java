@@ -72,6 +72,6 @@ public class Turma {
 
     @Override
     public String toString() {
-        return super.toString();
+        return nome_turma;
     }
 }

@@ -2,7 +2,6 @@ package org.githubio.desktop_beleza.repository;
 
 import org.githubio.desktop_beleza.config.DatabaseConnection;
 import org.githubio.desktop_beleza.model.Produto;
-import org.githubio.desktop_beleza.model.dao.AgendaDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -101,7 +100,7 @@ public class ProdutoRepository {
                     produto.setId(rs.getInt(1));
                 }
             }
-            AgendaDAO.limparCacheCombos();
+            AgendamentoRepository.limparCacheCombos();
         }
     }
 
@@ -113,7 +112,7 @@ public class ProdutoRepository {
             stmt.setString(2, produto.getDescricao());
             stmt.setInt(3, produto.getId());
             stmt.executeUpdate();
-            AgendaDAO.limparCacheCombos();
+            AgendamentoRepository.limparCacheCombos();
         }
     }
 
@@ -123,7 +122,7 @@ public class ProdutoRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idProduto);
             stmt.executeUpdate();
-            AgendaDAO.limparCacheCombos();
+            AgendamentoRepository.limparCacheCombos();
         }
     }
 }

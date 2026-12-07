@@ -16,8 +16,12 @@ public class UnidadeService {
         this.repository = new UnidadeRepository();
     }
 
-    public List<Unidade> listarTodas() throws SQLException {
-        return repository.listarTodas();
+    public List<Unidade> listarTodasUnidades() throws SQLException {
+        return repository.listarTodasUnidades();
+    }
+
+    public List<Produto> listarTodosProdutos() throws SQLException {
+        return repository.listarTodosProdutos();
     }
 
     public void cadastrar(Unidade unidade) throws DadosInvalidosException, SQLException {

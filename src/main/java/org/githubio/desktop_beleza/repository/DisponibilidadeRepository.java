@@ -5,7 +5,6 @@ import org.githubio.desktop_beleza.model.Disponibilidade;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Turma;
 import org.githubio.desktop_beleza.model.Unidade;
-import org.githubio.desktop_beleza.model.dao.AgendaDAO;
 import org.githubio.desktop_beleza.model.enums.Turno;
 
 import java.sql.Connection;
@@ -108,7 +107,7 @@ public class DisponibilidadeRepository {
                         disponibilidade.getTotal_vagas()
                 );
                 conn.commit();
-                AgendaDAO.limparCacheCombos();
+                AgendamentoRepository.limparCacheCombos();;
                 return criada;
             } catch (SQLException e) {
                 conn.rollback();
