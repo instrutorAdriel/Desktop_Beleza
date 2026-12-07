@@ -51,7 +51,7 @@ public class Turma {
     }
 
     public void setInstrutor(Instrutor instrutor) {
-        this.instrutor = this.instrutor;
+        this.instrutor = instrutor;
     }
 
     public Turno getTurno() {
