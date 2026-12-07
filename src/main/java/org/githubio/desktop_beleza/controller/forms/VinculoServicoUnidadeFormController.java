@@ -1,0 +1,170 @@
+package org.githubio.desktop_beleza.controller.forms;
+
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+import javafx.util.StringConverter;
+import org.githubio.desktop_beleza.exception.DadosInvalidosException;
+import org.githubio.desktop_beleza.model.Produto;
+import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.service.UnidadeService;
+import org.githubio.desktop_beleza.util.AlertaUtil;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public class VinculoServicoUnidadeFormController {
+
+    @FXML private ComboBox<Unidade> cbUnidade;
+    @FXML private ComboBox<Produto> cbServico;
+    @FXML private ListView<Produto> listaServicosVinculados;
+
+    private final UnidadeService unidadeService = new UnidadeService();
+    private List<Produto> todosProdutos = List.of();
+
+    @FXML
+    public void initialize() {
+        cbUnidade.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Unidade unidade) {
+                return unidade == null ? "" : unidade.getNome();
+            }
+
+            @Override
+            public Unidade fromString(String texto) {
+                return null;
+            }
+        });
+
+        cbServico.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Produto produto) {
+                return produto == null ? "" : produto.getNome();
+            }
+
+            @Override
+            public Produto fromString(String texto) {
+                return null;
+            }
+        });
+
+        listaServicosVinculados.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(Produto produto, boolean vazio) {
+                super.updateItem(produto, vazio);
+                setText(vazio || produto == null ? null : produto.getNome());
+            }
+        });
+
+        cbUnidade.valueProperty().addListener((observable, anterior, atual) -> atualizarServicosDaUnidade());
+    }
+
+    public void setUnidades(List<Unidade> unidades) {
+        cbUnidade.setItems(FXCollections.observableArrayList(unidades));
+    }
+
+    public void setServicos(List<Produto> produtos) {
+        todosProdutos = List.copyOf(produtos);
+        atualizarServicosDaUnidade();
+    }
+
+    public void selecionarUnidade(Unidade unidade) {
+        if (unidade == null) return;
+        for (Unidade item : cbUnidade.getItems()) {
+            if (item.getId() == unidade.getId()) {
+                cbUnidade.getSelectionModel().select(item);
+                return;
+            }
+        }
+    }
+
+    @FXML
+    private void vincular() {
+        Unidade unidade = cbUnidade.getValue();
+        Produto produto = cbServico.getValue();
+
+        try {
+            boolean criado = unidadeService.vincularServico(unidade, produto);
+            if (!criado) {
+                AlertaUtil.exibirAlerta(
+                        Alert.AlertType.INFORMATION,
+                        "Vínculo Existente",
+                        "O procedimento \"" + produto.getNome() + "\" já está vinculado à unidade \"" + unidade.getNome() + "\"."
+                );
+                return;
+            }
+
+            AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Procedimento vinculado à unidade com sucesso!");
+            cbServico.getSelectionModel().clearSelection();
+            atualizarServicosDaUnidade();
+        } catch (DadosInvalidosException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível criar o vínculo: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void desvincular() {
+        Unidade unidade = cbUnidade.getValue();
+        Produto produto = listaServicosVinculados.getSelectionModel().getSelectedItem();
+
+        if (unidade == null || produto == null) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Seleção Necessária", "Selecione um procedimento vinculado para remover.");
+            return;
+        }
+
+        boolean confirmado = AlertaUtil.exibirConfirmacaoAlerta(
+                "Confirmar Desvinculação",
+                "Deseja desvincular este procedimento?",
+                "Remover \"" + produto.getNome() + "\" da unidade \"" + unidade.getNome() + "\"?"
+        );
+
+        if (!confirmado) return;
+
+        try {
+            unidadeService.desvincularServico(unidade, produto);
+            atualizarServicosDaUnidade();
+            AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Procedimento desvinculado da unidade.");
+        } catch (DadosInvalidosException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Operação Não Permitida", e.getMessage());
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível desvincular o procedimento: " + e.getMessage());
+        }
+    }
+
+    private void atualizarServicosDaUnidade() {
+        Unidade unidade = cbUnidade.getValue();
+        if (unidade == null) {
+            listaServicosVinculados.getItems().clear();
+            cbServico.getItems().clear();
+            return;
+        }
+
+        try {
+            List<Produto> vinculados = unidadeService.listarServicosVinculados(unidade.getId());
+            listaServicosVinculados.setItems(FXCollections.observableArrayList(vinculados));
+
+            Set<Integer> idsVinculados = vinculados.stream()
+                    .map(Produto::getId)
+                    .collect(Collectors.toSet());
+            cbServico.setItems(FXCollections.observableArrayList(
+                    todosProdutos.stream()
+                            .filter(produto -> !idsVinculados.contains(produto.getId()))
+                            .toList()
+            ));
+        } catch (SQLException e) {
+            listaServicosVinculados.getItems().clear();
+            cbServico.getItems().clear();
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar os procedimentos desta unidade.");
+        }
+    }
+
+    @FXML
+    private void cancelar() {
+        ((Stage) cbUnidade.getScene().getWindow()).close();
+    }
+}

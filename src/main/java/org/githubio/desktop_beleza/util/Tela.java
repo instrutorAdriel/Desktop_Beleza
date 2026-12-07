@@ -2,7 +2,7 @@ package org.githubio.desktop_beleza.util;
 
 public enum Tela {
     DASHBOARD("DashboardView"),
-    UNIDADES("UnidadesView"),
+    UNIDADES("UnidadeView"),
     TURMAS("GestaoTurmaView"),
     MODELOS("GestaoModeloView"),
     PROCEDIMENTOS("ServicosView"),

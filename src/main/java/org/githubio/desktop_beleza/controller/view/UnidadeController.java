@@ -11,64 +11,40 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.controller.VinculoServicoUnidadeController;
-import org.githubio.desktop_beleza.model.dao.ServicosDAO;
+import org.githubio.desktop_beleza.controller.forms.DisponibilizarServicoFormController;
+import org.githubio.desktop_beleza.controller.forms.VinculoServicoUnidadeFormController;
+import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Unidade;
-import org.githubio.desktop_beleza.model.dao.UnidadeDAO;
+import org.githubio.desktop_beleza.model.dao.ServicosDAO;
+import org.githubio.desktop_beleza.service.UnidadeService;
+import org.githubio.desktop_beleza.util.AlertaUtil;
 
 import java.io.IOException;
 import java.net.URL;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 public class UnidadeController implements Initializable {
 
-    @FXML
-    private TextField txtNome;
+    @FXML private TextField txtNome;
+    @FXML private TextField txtEndereco;
+    @FXML private ComboBox<String> cbSituacao;
+    @FXML private TableView<Unidade> tabelaUnidades;
+    @FXML private TableColumn<Unidade, String> colNome;
+    @FXML private TableColumn<Unidade, String> colEndereco;
+    @FXML private TableColumn<Unidade, String> colSituacao;
 
-    @FXML
-    private TextField txtEndereco;
-
-    @FXML
-    private ComboBox<String> cbSituacao;
-
-    @FXML
-    private TableView<Unidade> tabelaUnidades;
-
-    @FXML
-    private TableColumn<Unidade, String> colNome;
-
-    @FXML
-    private TableColumn<Unidade, String> colEndereco;
-
-    @FXML
-    private TableColumn<Unidade, String> colSituacao;
-
-    private final UnidadeDAO unidadeDAO = new UnidadeDAO();
-
+    private final UnidadeService unidadeService = new UnidadeService();
     private Unidade unidadeSelecionada;
-
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-
-        cbSituacao.getItems().addAll(
-                "Ativa",
-                "Desativada"
-        );
-
+        cbSituacao.getItems().addAll("Ativa", "Desativada");
         cbSituacao.setValue("Ativa");
 
-        colNome.setCellValueFactory(
-                new PropertyValueFactory<>("nome")
-        );
-
-        colEndereco.setCellValueFactory(
-                new PropertyValueFactory<>("endereco")
-        );
-
-        colSituacao.setCellValueFactory(
-                new PropertyValueFactory<>("status")
-        );
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colEndereco.setCellValueFactory(new PropertyValueFactory<>("endereco"));
+        colSituacao.setCellValueFactory(new PropertyValueFactory<>("status"));
 
         tabelaUnidades.widthProperty().addListener((observable, larguraAnterior, novaLargura) ->
                 ajustarLarguraColunas(novaLargura.doubleValue())
@@ -77,27 +53,13 @@ public class UnidadeController implements Initializable {
 
         carregarTabela();
 
-
         tabelaUnidades.setOnMouseClicked(event -> {
-
-            Unidade unidade =
-                    tabelaUnidades.getSelectionModel().getSelectedItem();
-
+            Unidade unidade = tabelaUnidades.getSelectionModel().getSelectedItem();
             if (unidade != null) {
-
                 unidadeSelecionada = unidade;
-
                 txtNome.setText(unidade.getNome());
-
-                txtEndereco.setText(
-                        unidade.getEndereco()
-                );
-
-                if ("A".equals(unidade.getSituacao())) {
-                    cbSituacao.setValue("Ativa");
-                } else {
-                    cbSituacao.setValue("Desativada");
-                }
+                txtEndereco.setText(unidade.getEndereco());
+                cbSituacao.setValue("A".equals(unidade.getSituacao()) ? "Ativa" : "Desativada");
             }
         });
     }
@@ -108,170 +70,109 @@ public class UnidadeController implements Initializable {
         if (larguraUtil <= 0) {
             return;
         }
-
         colNome.setPrefWidth(larguraUtil * 0.26);
         colEndereco.setPrefWidth(larguraUtil * 0.55);
         colSituacao.setPrefWidth(larguraUtil * 0.19);
     }
 
-
     private void carregarTabela() {
-
-        tabelaUnidades.setItems(
-                FXCollections.observableArrayList(
-                        unidadeDAO.listarTodas()
-                )
-        );
+        try {
+            tabelaUnidades.setItems(FXCollections.observableArrayList(unidadeService.listarTodas()));
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível carregar as unidades: " + e.getMessage());
+        }
     }
-
 
     @FXML
     private void salvar() {
+        String situacao = "Ativa".equals(cbSituacao.getValue()) ? "A" : "D";
 
-        String nome = txtNome.getText().trim();
-        String endereco = txtEndereco.getText().trim();
+        try {
+            if (unidadeSelecionada == null) {
+                Unidade novaUnidade = new Unidade(txtNome.getText(), txtEndereco.getText(), situacao);
+                unidadeService.cadastrar(novaUnidade);
+                AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Cadastro Concluído", "Unidade cadastrada com sucesso!");
+            } else {
+                unidadeSelecionada.setNome(txtNome.getText());
+                unidadeSelecionada.setEndereco(txtEndereco.getText());
+                unidadeSelecionada.setSituacao(situacao);
+                unidadeService.atualizar(unidadeSelecionada);
+                AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Atualização Concluída", "Unidade atualizada com sucesso!");
+            }
 
-        if (nome.isEmpty()) {
-
-            mostrarMensagem(
-                    Alert.AlertType.WARNING,
-                    "Informe o nome da unidade."
-            );
-
-            return;
+            limparCampos();
+            carregarTabela();
+        } catch (DadosInvalidosException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Erro ao salvar unidade: " + e.getMessage());
         }
-
-
-        String situacao =
-                "Ativa".equals(cbSituacao.getValue())
-                        ? "A"
-                        : "D";
-
-
-        if (unidadeSelecionada == null) {
-
-            Unidade novaUnidade =
-                    new Unidade(
-                            nome,
-                            endereco,
-                            situacao
-                    );
-
-            unidadeDAO.inserir(novaUnidade);
-
-            mostrarMensagem(
-                    Alert.AlertType.INFORMATION,
-                    "Unidade cadastrada com sucesso!"
-            );
-
-        } else {
-
-            unidadeSelecionada.setNome(nome);
-            unidadeSelecionada.setEndereco(endereco);
-            unidadeSelecionada.setSituacao(situacao);
-
-            unidadeDAO.atualizar(unidadeSelecionada);
-
-            mostrarMensagem(
-                    Alert.AlertType.INFORMATION,
-                    "Unidade atualizada com sucesso!"
-            );
-        }
-
-        limparCampos();
-
-        carregarTabela();
     }
-
 
     @FXML
     private void novoCadastro() {
-
         limparCampos();
     }
 
-
     private void limparCampos() {
-
         txtNome.clear();
-
         txtEndereco.clear();
-
         cbSituacao.setValue("Ativa");
-
         unidadeSelecionada = null;
-
-        tabelaUnidades
-                .getSelectionModel()
-                .clearSelection();
+        tabelaUnidades.getSelectionModel().clearSelection();
     }
 
+    @FXML
+    private void abrirDisponibilizarServico() {
+        try {
+            URL formUrl = MainApplication.class.getResource("forms/DisponibilizarServicoForm.fxml");
+            if (formUrl == null) {
+                throw new IOException("Arquivo DisponibilizarServicoForm.fxml não encontrado.");
+            }
 
-    private void mostrarMensagem(
-            Alert.AlertType tipo,
-            String mensagem
-    ) {
+            FXMLLoader loader = new FXMLLoader(formUrl);
+            Parent root = loader.load();
 
-        Alert alert = new Alert(tipo);
+            DisponibilizarServicoFormController controller = loader.getController();
+            controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());
 
-        alert.setHeaderText(null);
-
-        alert.setContentText(mensagem);
-
-        alert.showAndWait();
+            Stage stage = new Stage();
+            stage.initOwner(tabelaUnidades.getScene().getWindow());
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle("Disponibilizar Serviço na Unidade");
+            stage.setResizable(false);
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+        } catch (IOException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de disponibilidade.");
+        }
     }
-
 
     @FXML
     private void abrirVinculoServico() {
-
         try {
-
-            URL telaVinculo = MainApplication.class.getResource(
-                    "view/VinculoServicoUnidadeView.fxml"
-            );
+            URL telaVinculo = MainApplication.class.getResource("forms/VinculoServicoUnidadeForm.fxml");
             if (telaVinculo == null) {
                 throw new IOException("Arquivo da tela de vínculo não encontrado.");
             }
 
             FXMLLoader loader = new FXMLLoader(telaVinculo);
-
             Parent root = loader.load();
 
-            VinculoServicoUnidadeController controller =
-                    loader.getController();
-
-            controller.setUnidades(unidadeDAO.listarTodas());
-
+            VinculoServicoUnidadeFormController controller = loader.getController();
+            controller.setUnidades(unidadeService.listarTodas());
             controller.setServicos(new ServicosDAO().lerTodos());
-
-            // Já deixa selecionada a unidade clicada na tabela
-            controller.selecionarUnidade(
-                    tabelaUnidades.getSelectionModel().getSelectedItem()
-            );
+            controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());
 
             Stage stage = new Stage();
-
             stage.initOwner(tabelaUnidades.getScene().getWindow());
             stage.initModality(Modality.WINDOW_MODAL);
             stage.setTitle("Gerenciar procedimentos da unidade");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
-
             stage.showAndWait();
-
-        } catch (IOException | RuntimeException e) {
-
-            e.printStackTrace();
-
-            String detalhe = e.getCause() != null
-                    ? e.getCause().getMessage()
-                    : e.getMessage();
-            mostrarMensagem(
-                    Alert.AlertType.ERROR,
-                    "Não foi possível abrir a tela de vínculo."
-                            + (detalhe == null ? "" : "\n\n" + detalhe)
-            );
+        } catch (IOException | SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível abrir a tela de vínculo: " + e.getMessage());
         }
     }
 }

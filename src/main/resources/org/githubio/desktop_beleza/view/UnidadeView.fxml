@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.UnidadeController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.UnidadeController">
    <children>
       <Label styleClass="title-1" text="Unidades SENAC" />
       <HBox spacing="16.0" VBox.vgrow="ALWAYS">
@@ -26,10 +26,9 @@
                </columnResizePolicy>
             </TableView>
 
-            <!-- O VBox lateral recebe largura fixa para não oscilar ao abrir a tela -->
             <VBox maxWidth="280.0" minWidth="280.0" prefWidth="280.0" spacing="12.0">
                <children>
-                  <Label styleClass="title-3" text="Editar Unidade" />
+                  <Label styleClass="title-3" text="Gerenciar Unidade" />
                   <VBox spacing="5.0">
                      <children>
                         <Label text="Nome da Unidade" />
@@ -48,13 +47,14 @@
                         <ComboBox fx:id="cbSituacao" maxWidth="1.7976931348623157E308" promptText="Selecione..." />
                      </children>
                   </VBox>
-                  <Button maxWidth="1.7976931348623157E308" onAction="#salvar" styleClass="accent" text="Salvar Alterações">
+                  <Button maxWidth="1.7976931348623157E308" onAction="#salvar" styleClass="accent" text="Salvar Unidade">
                      <VBox.margin>
                         <Insets top="4.0" />
                      </VBox.margin>
                   </Button>
                   <Button maxWidth="1.7976931348623157E308" onAction="#novoCadastro" styleClass="button-outlined" text="Limpar" />
-                  <Button maxWidth="1.7976931348623157E308" onAction="#abrirVinculoServico" styleClass="accent" text="Gerenciar procedimentos" />
+                  <Button maxWidth="1.7976931348623157E308" onAction="#abrirDisponibilizarServico" styleClass="accent" text="Disponibilizar Serviço" />
+                  <Button maxWidth="1.7976931348623157E308" onAction="#abrirVinculoServico" styleClass="button-outlined" text="Gerenciar procedimentos" />
                </children>
             </VBox>
          </children>
