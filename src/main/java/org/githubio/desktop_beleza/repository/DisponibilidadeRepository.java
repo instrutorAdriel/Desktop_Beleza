@@ -13,7 +13,6 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -41,19 +40,27 @@ public class DisponibilidadeRepository {
         return unidades;
     }
 
-    public List<Produto> listarTodosServicos() throws SQLException {
-        String sql = "SELECT id_produto, nome_produto, descricao FROM produto ORDER BY nome_produto";
+    public List<Produto> listarServicosPorUnidade(int idUnidade) throws SQLException {
+        String sql = """
+                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
+                FROM produto_unidade pu
+                INNER JOIN produto p ON p.id_produto = pu.id_produto
+                WHERE pu.id_unidade = ?
+                ORDER BY p.nome_produto
+                """;
         List<Produto> servicos = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            while (rs.next()) {
-                servicos.add(new Produto(
-                        rs.getInt("id_produto"),
-                        rs.getString("nome_produto"),
-                        rs.getString("descricao")
-                ));
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idUnidade);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    servicos.add(new Produto(
+                            rs.getInt("id_produto"),
+                            rs.getString("nome_produto"),
+                            rs.getString("descricao")
+                    ));
+                }
             }
         }
         return servicos;
@@ -79,7 +86,7 @@ public class DisponibilidadeRepository {
     }
 
     /**
-     * Disponibiliza o serviço na unidade/turma.
+     * Disponibiliza um serviço já vinculado à unidade na agenda da turma.
      *
      * @return true se criou um novo registro; false se somou vagas em um horário já existente.
      */
@@ -90,7 +97,7 @@ public class DisponibilidadeRepository {
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                int idProdutoUnidade = buscarOuCriarProdutoUnidade(conn, idUnidade, idProduto);
+                int idProdutoUnidade = buscarProdutoUnidade(conn, idUnidade, idProduto);
                 boolean criada = inserirOuSomarVagas(
                         conn,
                         idProdutoUnidade,
@@ -112,30 +119,18 @@ public class DisponibilidadeRepository {
         }
     }
 
-    private int buscarOuCriarProdutoUnidade(Connection conn, int idUnidade, int idProduto) throws SQLException {
+    private int buscarProdutoUnidade(Connection conn, int idUnidade, int idProduto) throws SQLException {
         String buscar = "SELECT id_produto_unidade FROM produto_unidade WHERE id_unidade = ? AND id_produto = ? LIMIT 1";
         try (PreparedStatement stmt = conn.prepareStatement(buscar)) {
             stmt.setInt(1, idUnidade);
             stmt.setInt(2, idProduto);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1);
+                    return rs.getInt("id_produto_unidade");
                 }
             }
         }
-
-        String inserir = "INSERT INTO produto_unidade (id_unidade, id_produto) VALUES (?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(inserir, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setInt(1, idUnidade);
-            stmt.setInt(2, idProduto);
-            stmt.executeUpdate();
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-        }
-        throw new SQLException("Não foi possível vincular o serviço à unidade.");
+        throw new SQLException("O procedimento selecionado não está vinculado à unidade informada.");
     }
 
     private boolean inserirOuSomarVagas(Connection conn, int idProdutoUnidade, int idTurma, LocalDate data,

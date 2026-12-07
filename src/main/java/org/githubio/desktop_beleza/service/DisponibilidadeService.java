@@ -6,6 +6,7 @@ import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Turma;
 import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.repository.DisponibilidadeRepository;
+import org.githubio.desktop_beleza.repository.UnidadeRepository;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -15,17 +16,22 @@ import java.util.List;
 public class DisponibilidadeService {
 
     private final DisponibilidadeRepository repository;
+    private final UnidadeRepository unidadeRepository;
 
     public DisponibilidadeService() {
         this.repository = new DisponibilidadeRepository();
+        this.unidadeRepository = new UnidadeRepository();
     }
 
     public List<Unidade> listarUnidadesAtivas() throws SQLException {
         return repository.listarUnidadesAtivas();
     }
 
-    public List<Produto> listarTodosServicos() throws SQLException {
-        return repository.listarTodosServicos();
+    public List<Produto> listarServicosPorUnidade(int idUnidade) throws SQLException {
+        if (idUnidade <= 0) {
+            return List.of();
+        }
+        return repository.listarServicosPorUnidade(idUnidade);
     }
 
     public List<Turma> listarTurmasAtivas() throws SQLException {
@@ -35,6 +41,16 @@ public class DisponibilidadeService {
     public boolean disponibilizar(Disponibilidade disponibilidade, Turma turma)
             throws DadosInvalidosException, SQLException {
         validarDisponibilidade(disponibilidade, turma);
+
+        int idUnidade = disponibilidade.getProdutoUnidade().getUnidade().getId();
+        int idProduto = disponibilidade.getProdutoUnidade().getProduto().getId();
+
+        if (!unidadeRepository.existeVinculoServico(idUnidade, idProduto)) {
+            throw new DadosInvalidosException(
+                    "Este procedimento não está vinculado à unidade selecionada. Vincule-o primeiro em \"Gerenciar procedimentos\"."
+            );
+        }
+
         return repository.disponibilizar(disponibilidade, turma.getId_turma());
     }
 
@@ -51,7 +67,7 @@ public class DisponibilidadeService {
 
         Produto produto = disponibilidade.getProdutoUnidade().getProduto();
         if (produto == null || produto.getId() <= 0) {
-            throw new DadosInvalidosException("Selecione o serviço que será disponibilizado.");
+            throw new DadosInvalidosException("Selecione um procedimento vinculado à unidade.");
         }
 
         if (turma == null || turma.getId_turma() <= 0) {

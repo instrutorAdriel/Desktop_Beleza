@@ -10,36 +10,36 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.ServicosController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.ServicosController">
    <children>
-      <Label styleClass="title-1" text="Gerenciamento de Unidades" />
+      <Label styleClass="title-1" text="Gerenciamento de Serviços" />
       <HBox>
          <children>
-            <ComboBox fx:id="cbUnidade" minWidth="230.0" prefWidth="230.0" promptText="Selecione a unidade" />
+            <ComboBox fx:id="cbUnidade" minWidth="240.0" prefWidth="240.0" promptText="Selecione a unidade" />
          </children>
       </HBox>
-      <HBox VBox.vgrow="ALWAYS">
+      <HBox spacing="16.0" VBox.vgrow="ALWAYS">
          <children>
             <TableView fx:id="tabelaServicos" styleClass="striped" HBox.hgrow="ALWAYS">
                <columns>
-                  <TableColumn fx:id="colNome" minWidth="-1.0" prefWidth="180.0" text="NOME" />
-                  <TableColumn fx:id="colDescricao" prefWidth="490.0" text="DESCRIÇÃO" />
-                  <TableColumn fx:id="colAcoes" minWidth="-1.0" prefWidth="100.0" text="AÇÕES" />
+                  <TableColumn fx:id="colNome" minWidth="-1.0" prefWidth="200.0" text="Nome" />
+                  <TableColumn fx:id="colDescricao" prefWidth="460.0" text="Descrição" />
+                  <TableColumn fx:id="colAcoes" minWidth="-1.0" prefWidth="100.0" text="Ações" />
                </columns>
                <columnResizePolicy>
                   <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                </columnResizePolicy>
             </TableView>
-            <VBox alignment="TOP_CENTER" maxHeight="-Infinity" minWidth="245.0" prefWidth="265.0" spacing="8.0">
+            <VBox alignment="TOP_CENTER" maxHeight="-Infinity" minWidth="250.0" prefWidth="260.0" spacing="10.0">
                <padding>
                   <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                </padding>
                <children>
-                  <Label maxWidth="Infinity" text="Serviços" />
-                  <TextField fx:id="txtBuscar" promptText="Buscar" />
+                  <Label maxWidth="Infinity" styleClass="title-4" text="Filtros e Ações" />
+                  <TextField fx:id="txtBuscar" promptText="Buscar por nome ou descrição..." />
                   <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#buscar" styleClass="button-outlined" text="Buscar" />
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#abrirDialogoAdicionar" styleClass="accent" text="Adicionar serviço" />
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#disponibilizarAgendamento" styleClass="button-outlined" text="Disponibilizar agendamento" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#abrirDialogoAdicionar" styleClass="accent" text="Adicionar Serviço" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#disponibilizarAgendamento" styleClass="button-outlined" text="Disponibilizar Agendamento" />
                </children>
             </VBox>
          </children>

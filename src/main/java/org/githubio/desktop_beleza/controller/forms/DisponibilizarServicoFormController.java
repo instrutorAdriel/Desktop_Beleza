@@ -17,6 +17,7 @@ import org.githubio.desktop_beleza.util.AlertaUtil;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public class DisponibilizarServicoFormController {
 
@@ -36,6 +37,7 @@ public class DisponibilizarServicoFormController {
     public void initialize() {
         configurarDatePicker();
         configurarSpinners();
+        configurarDependenciaUnidadeServico();
         carregarCombos();
     }
 
@@ -47,16 +49,55 @@ public class DisponibilizarServicoFormController {
                 .ifPresent(cbUnidade::setValue);
     }
 
+    private void configurarDependenciaUnidadeServico() {
+        cbServico.setDisable(true);
+        cbServico.setPromptText("Selecione primeiro a unidade...");
+
+        cbUnidade.valueProperty().addListener((observable, anterior, unidadeSelecionada) ->
+                atualizarServicosDaUnidade(unidadeSelecionada)
+        );
+    }
+
+    private void atualizarServicosDaUnidade(Unidade unidade) {
+        cbServico.getSelectionModel().clearSelection();
+        cbServico.getItems().clear();
+
+        if (unidade == null) {
+            cbServico.setDisable(true);
+            cbServico.setPromptText("Selecione primeiro a unidade...");
+            return;
+        }
+
+        try {
+            List<Produto> servicosVinculados = disponibilidadeService.listarServicosPorUnidade(unidade.getId());
+            cbServico.setItems(FXCollections.observableArrayList(servicosVinculados));
+
+            if (servicosVinculados.isEmpty()) {
+                cbServico.setDisable(true);
+                cbServico.setPromptText("Nenhum procedimento vinculado a esta unidade");
+            } else {
+                cbServico.setDisable(false);
+                cbServico.setPromptText("Selecione o serviço...");
+            }
+        } catch (SQLException e) {
+            cbServico.setDisable(true);
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.ERROR,
+                    "Erro ao Carregar Procedimentos",
+                    "Não foi possível carregar os procedimentos vinculados à unidade: " + e.getMessage()
+            );
+        }
+    }
+
     private void carregarCombos() {
         try {
             cbUnidade.setItems(FXCollections.observableArrayList(disponibilidadeService.listarUnidadesAtivas()));
-            cbServico.setItems(FXCollections.observableArrayList(disponibilidadeService.listarTodosServicos()));
             cbTurma.setItems(FXCollections.observableArrayList(disponibilidadeService.listarTurmasAtivas()));
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(
                     Alert.AlertType.ERROR,
                     "Erro ao Carregar Dados",
-                    "Não foi possível carregar as unidades, serviços ou turmas: " + e.getMessage()
+                    "Não foi possível carregar as unidades ou turmas: " + e.getMessage()
             );
         }
     }

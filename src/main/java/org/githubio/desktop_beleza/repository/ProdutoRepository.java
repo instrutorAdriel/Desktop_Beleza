@@ -1,18 +1,20 @@
-package org.githubio.desktop_beleza.model.dao;
+package org.githubio.desktop_beleza.repository;
 
 import org.githubio.desktop_beleza.config.DatabaseConnection;
 import org.githubio.desktop_beleza.model.Produto;
+import org.githubio.desktop_beleza.model.dao.AgendaDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ServicosDAO {
+public class ProdutoRepository {
 
-    public List<Produto> lerTodos() {
+    public List<Produto> listarTodos() throws SQLException {
         String sql = "SELECT id_produto, nome_produto, descricao FROM produto ORDER BY nome_produto";
         List<Produto> lista = new ArrayList<>();
 
@@ -26,16 +28,11 @@ public class ServicosDAO {
                         rs.getString("descricao")
                 ));
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao listar produtos/serviços", e);
         }
         return lista;
     }
 
-    /**
-     * Lista apenas os serviços vinculados à unidade informada (tabela produto_unidade).
-     */
-    public List<Produto> lerPorUnidade(int idUnidade) {
+    public List<Produto> listarPorUnidade(int idUnidade) throws SQLException {
         String sql = """
                 SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
                 FROM produto p
@@ -57,35 +54,58 @@ public class ServicosDAO {
                     ));
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao listar serviços da unidade", e);
         }
         return lista;
     }
 
-    public void inserir(Produto produto) {
+    public boolean existeNomeServico(String nome, Integer idIgnorar) throws SQLException {
+        String sql = idIgnorar == null
+                ? "SELECT 1 FROM produto WHERE LOWER(nome_produto) = LOWER(?) LIMIT 1"
+                : "SELECT 1 FROM produto WHERE LOWER(nome_produto) = LOWER(?) AND id_produto <> ? LIMIT 1";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, nome);
+            if (idIgnorar != null) {
+                stmt.setInt(2, idIgnorar);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean possuiVinculos(int idProduto) throws SQLException {
+        String sql = "SELECT 1 FROM produto_unidade WHERE id_produto = ? LIMIT 1";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idProduto);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public void inserir(Produto produto) throws SQLException {
         String sql = "INSERT INTO produto (nome_produto, descricao, imagem_anexo) VALUES (?, ?, NULL)";
 
-        // Adicionado Statement.RETURN_GENERATED_KEYS no prepareStatement
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, produto.getNome());
             stmt.setString(2, produto.getDescricao());
             stmt.executeUpdate();
 
-            // Recupera o id_produto auto-incrementado pelo MySQL
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
-                    produto.setId(rs.getInt(1)); // Atribui o ID gerado de volta ao DTO
+                    produto.setId(rs.getInt(1));
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao inserir produto/serviço", e);
+            AgendaDAO.limparCacheCombos();
         }
     }
 
-    public void atualizar(Produto produto) {
+    public void atualizar(Produto produto) throws SQLException {
         String sql = "UPDATE produto SET nome_produto = ?, descricao = ? WHERE id_produto = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -93,19 +113,17 @@ public class ServicosDAO {
             stmt.setString(2, produto.getDescricao());
             stmt.setInt(3, produto.getId());
             stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao atualizar produto/serviço", e);
+            AgendaDAO.limparCacheCombos();
         }
     }
 
-    public void excluir(int id) {
+    public void excluir(int idProduto) throws SQLException {
         String sql = "DELETE FROM produto WHERE id_produto = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
+            stmt.setInt(1, idProduto);
             stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao excluir produto/serviço. Verifique os vínculos com unidades e disponibilidades.", e);
+            AgendaDAO.limparCacheCombos();
         }
     }
 }
