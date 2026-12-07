@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
@@ -141,6 +142,8 @@ public class UnidadeController implements Initializable {
             stage.setTitle("Disponibilizar Serviço na Unidade");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
             stage.showAndWait();
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de disponibilidade.");
@@ -166,6 +169,8 @@ public class UnidadeController implements Initializable {
             Stage stage = new Stage();
             stage.initOwner(tabelaUnidades.getScene().getWindow());
             stage.initModality(Modality.WINDOW_MODAL);
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
             stage.setTitle("Gerenciar procedimentos da unidade");
             stage.setResizable(false);
             stage.setScene(new Scene(root));

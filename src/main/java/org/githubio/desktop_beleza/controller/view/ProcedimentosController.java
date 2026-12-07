@@ -12,6 +12,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -109,10 +110,10 @@ public class ProcedimentosController implements Initializable {
 
     @FXML
     private void abrirDialogoAdicionar(ActionEvent event) {
-        abrirFormularioServico(null);
+        abrirFormularioProcedimento(null);
     }
 
-    private void abrirFormularioServico(Produto produtoParaEditar) {
+    private void abrirFormularioProcedimento(Produto produtoParaEditar) {
         try {
             URL formUrl = MainApplication.class.getResource("forms/RegistrarProcedimentoForm.fxml");
             if (formUrl == null) {
@@ -135,6 +136,8 @@ public class ProcedimentosController implements Initializable {
             stage.setTitle(produtoParaEditar == null ? "Cadastrar Novo Procedimento" : "Editar Procedimento");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
 
             stage.setOnHiding(e -> {
                 carregarDadosDoBanco();
@@ -160,7 +163,7 @@ public class ProcedimentosController implements Initializable {
                 btnEditar.setOnAction(e -> {
                     Produto produto = getTableRow().getItem();
                     if (produto != null) {
-                        abrirFormularioServico(produto);
+                        abrirFormularioProcedimento(produto);
                     }
                 });
 
@@ -219,6 +222,8 @@ public class ProcedimentosController implements Initializable {
             stage.setTitle("Disponibilizar Procedimento na Agenda");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
             stage.showAndWait();
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de disponibilidade.");

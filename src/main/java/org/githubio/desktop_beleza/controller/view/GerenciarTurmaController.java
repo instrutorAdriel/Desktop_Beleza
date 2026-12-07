@@ -11,6 +11,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -218,6 +219,8 @@ public class GerenciarTurmaController {
             stage.setTitle(turmaParaEditar == null ? "Cadastrar Nova Turma" : "Editar Turma");
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setResizable(false);
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
 
             stage.setOnHiding(event -> atualizarTabela());
             stage.show();
