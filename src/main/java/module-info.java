@@ -20,8 +20,6 @@ module org.githubio.desktop_beleza {
     opens org.githubio.desktop_beleza.model to javafx.fxml;
     exports org.githubio.desktop_beleza.components;
     opens org.githubio.desktop_beleza.components to javafx.fxml;
-    exports org.githubio.desktop_beleza.model.dao;
-    opens org.githubio.desktop_beleza.model.dao to javafx.fxml;
     exports org.githubio.desktop_beleza.service;
     opens org.githubio.desktop_beleza.service to javafx.fxml;
     opens org.githubio.desktop_beleza.controller.forms to javafx.fxml;

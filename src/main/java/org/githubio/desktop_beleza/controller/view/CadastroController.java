@@ -3,127 +3,130 @@ package org.githubio.desktop_beleza.controller.view;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.model.dao.CadastroDAO;
+import org.githubio.desktop_beleza.exception.DadosInvalidosException;
+import org.githubio.desktop_beleza.service.UsuarioService;
+import org.githubio.desktop_beleza.util.AlertaUtil;
 
 import java.io.IOException;
-import java.util.regex.Pattern;
+import java.sql.SQLException;
+import java.util.Objects;
 
 public class CadastroController {
+
     @FXML private TextField campoNome;
     @FXML private TextField campoEmail;
     @FXML private PasswordField campoSenha;
-    @FXML private PasswordField campoConfirmarSenha;
-
     @FXML private TextField campoSenhaVisivel;
-    @FXML private TextField campoConfirmarSenhaVisivel;
-
     @FXML private Button btnToggleOlhoSenha;
-    @FXML private Button btnToggleOlhoConfirmarSenha;
-
     @FXML private ImageView imgOlhoSenha;
+
+    @FXML private PasswordField campoConfirmarSenha;
+    @FXML private TextField campoConfirmarSenhaVisivel;
+    @FXML private Button btnToggleOlhoConfirmarSenha;
     @FXML private ImageView imgOlhoConfirmarSenha;
 
-    private boolean senhaEstaVisivel = false;
-    private boolean confirmarSenhaEstaVisivel = false;
+    @FXML private VBox vboxValidacoes;
+    @FXML private Label lblMaiuscula;
+    @FXML private Label lblMinuscula;
+    @FXML private Label lblNumero;
+    @FXML private Label lblEspecial;
 
+    private final UsuarioService usuarioService = new UsuarioService();
+    private boolean senhaVisivel = false;
+    private boolean confirmarSenhaVisivel = false;
+
+    @FXML
     public void initialize() {
         campoSenhaVisivel.textProperty().bindBidirectional(campoSenha.textProperty());
         campoConfirmarSenhaVisivel.textProperty().bindBidirectional(campoConfirmarSenha.textProperty());
+
+        campoSenha.textProperty().addListener((obs, oldVal, newVal) -> atualizarValidacoesSenha(newVal));
+    }
+
+    @FXML
+    protected void alternarVisibilidadeSenha() {
+        senhaVisivel = !senhaVisivel;
+        campoSenha.setVisible(!senhaVisivel);
+        campoSenha.setManaged(!senhaVisivel);
+        campoSenhaVisivel.setVisible(senhaVisivel);
+        campoSenhaVisivel.setManaged(senhaVisivel);
+
+        String caminho = senhaVisivel
+                ? "/org/githubio/desktop_beleza/images/eye-closed.png"
+                : "/org/githubio/desktop_beleza/images/eye-open.png";
+        imgOlhoSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
+    }
+
+    @FXML
+    protected void alternarVisibilidadeConfirmarSenha() {
+        confirmarSenhaVisivel = !confirmarSenhaVisivel;
+        campoConfirmarSenha.setVisible(!confirmarSenhaVisivel);
+        campoConfirmarSenha.setManaged(!confirmarSenhaVisivel);
+        campoConfirmarSenhaVisivel.setVisible(confirmarSenhaVisivel);
+        campoConfirmarSenhaVisivel.setManaged(confirmarSenhaVisivel);
+
+        String caminho = confirmarSenhaVisivel
+                ? "/org/githubio/desktop_beleza/images/eye-closed.png"
+                : "/org/githubio/desktop_beleza/images/eye-open.png";
+        imgOlhoConfirmarSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
+    }
+
+    private void atualizarValidacoesSenha(String senha) {
+        if (senha == null || senha.isEmpty()) {
+            vboxValidacoes.setVisible(false);
+            vboxValidacoes.setManaged(false);
+            return;
+        }
+
+        vboxValidacoes.setVisible(true);
+        vboxValidacoes.setManaged(true);
+
+        atualizarRegra(lblMaiuscula, senha.matches(".*[A-Z].*"), "Letra maiúscula");
+        atualizarRegra(lblMinuscula, senha.matches(".*[a-z].*"), "Letra minúscula");
+        atualizarRegra(lblNumero, senha.matches(".*[0-9].*"), "Número");
+        atualizarRegra(lblEspecial, senha.matches(".*[^a-zA-Z0-9].*"), "Caractere especial");
+    }
+
+    private void atualizarRegra(Label label, boolean atendida, String texto) {
+        label.setText((atendida ? "✔ " : "❌ ") + texto);
+        label.setTextFill(atendida ? Color.web("#5cb85c") : Color.web("#d9534f"));
+    }
+
+    @FXML
+    protected void onCadastrarClick() {
+        try {
+            usuarioService.cadastrarInstrutor(
+                    campoNome.getText(),
+                    campoEmail.getText(),
+                    campoSenha.getText(),
+                    campoConfirmarSenha.getText()
+            );
+
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "Cadastro Realizado",
+                    "Sua conta de instrutor foi cadastrada com sucesso!"
+            );
+            MainApplication.setRoot("LoginView");
+        } catch (DadosInvalidosException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível concluir o cadastro: " + e.getMessage());
+        } catch (IOException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Navegação", "Não foi possível retornar à tela de login.");
+        }
     }
 
     @FXML
     protected void onVoltarClick() throws IOException {
         MainApplication.setRoot("LoginView");
-    }
-
-    @FXML
-    public void onCadastrarClick() throws IOException {
-        String nome = campoNome.getText().trim();
-        String email = campoEmail.getText().trim();
-        String senha = campoSenha.getText();
-        String confirma = campoConfirmarSenha.getText();
-
-        if (nome.isBlank() || email.isBlank() || senha.isBlank() || confirma.isBlank()) {
-            mostrarErro("Campos obrigatórios", "Preencha todos os campos.");
-            return;
-        }
-
-        Pattern emailInstitucional = Pattern.compile("^[a-zA-Z0-9._%+-]+@df\\.senac\\.br$", Pattern.CASE_INSENSITIVE);
-        if (!emailInstitucional.matcher(email).matches()) {
-            mostrarErro("E-mail fora do padrão", "Use um e-mail institucional @df.senac.br.");
-            return;
-        }
-
-        if (!senha.equals(confirma)) {
-            mostrarErro("Erro de senha", "As senhas não coincidem.");
-            return;
-        }
-
-        CadastroDAO dao = new CadastroDAO();
-        if (dao.instrutorExiste(email)) {
-            mostrarErro("E-mail já cadastrado", "Este instrutor já está cadastrado.");
-            return;
-        }
-
-        try {
-            dao.cadastrarUsuario(nome, email, senha);
-        } catch (RuntimeException e) {
-            mostrarErro("Erro no cadastro", e.getMessage());
-            return;
-        }
-
-        Alert sucesso = new Alert(Alert.AlertType.INFORMATION);
-        sucesso.setHeaderText(null);
-        sucesso.setContentText("Instrutor cadastrado com sucesso!");
-        sucesso.showAndWait();
-        MainApplication.setRoot("LoginView");
-    }
-
-    @FXML
-    public void alternarVisibilidadeSenha () {
-        senhaEstaVisivel = !senhaEstaVisivel;
-
-        campoSenha.setVisible(!senhaEstaVisivel);
-        campoSenha.setManaged(!senhaEstaVisivel);
-
-        campoSenhaVisivel.setVisible(senhaEstaVisivel);
-        campoSenhaVisivel.setManaged(senhaEstaVisivel);
-
-        String imagemOlho = senhaEstaVisivel ?
-                "/org/githubio/desktop_beleza/images/eye-closed.png"
-                : "/org/githubio/desktop_beleza/images/eye-open.png";
-
-        imgOlhoSenha.setImage(new Image(getClass().getResourceAsStream(imagemOlho)));
-
-    }
-
-    @FXML
-    public void alternarVisibilidadeConfirmarSenha () {
-        confirmarSenhaEstaVisivel = !confirmarSenhaEstaVisivel;
-
-        campoConfirmarSenha.setVisible(!confirmarSenhaEstaVisivel);
-        campoConfirmarSenha.setManaged(!confirmarSenhaEstaVisivel);
-
-        campoConfirmarSenhaVisivel.setVisible(confirmarSenhaEstaVisivel);
-        campoConfirmarSenhaVisivel.setManaged(confirmarSenhaEstaVisivel);
-
-        String imagemOlho = confirmarSenhaEstaVisivel ?
-                "/org/githubio/desktop_beleza/images/eye-closed.png"
-                : "/org/githubio/desktop_beleza/images/eye-open.png";
-
-        imgOlhoConfirmarSenha.setImage(new Image(getClass().getResourceAsStream(imagemOlho)));
-    }
-
-    private void mostrarErro(String titulo, String mensagem) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
     }
 }
