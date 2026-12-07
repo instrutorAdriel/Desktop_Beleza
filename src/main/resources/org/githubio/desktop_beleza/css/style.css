@@ -17,26 +17,6 @@
 }
 
 /* ==========================================================================
-   2. ESTRUTURA GERAL E TÍTULOS
-   ========================================================================== */
-.app-root {
-    -fx-background-color: #f4f6f8;
-}
-
-.tela-base,
-.content-area,
-.tools-panel-wrap {
-    -fx-background-color: #ffffff;
-}
-
-.page-title,
-.titulo-tela-selecionada {
-    -fx-text-fill: #16324f;
-    -fx-font-size: 25px;
-    -fx-font-weight: bold;
-}
-
-/* ==========================================================================
    3. MENU LATERAL (SIDEBAR)
    ========================================================================== */
 .sidebar {
@@ -173,52 +153,6 @@
 }
 
 /* ==========================================================================
-   5. PAINÉIS LATERAIS DE FERRAMENTAS E BOTÕES DE AÇÃO
-   ========================================================================== */
-.model-tools-panel {
-    -fx-background-color: #ffffff;
-    -fx-background-radius: 8;
-    -fx-border-color: #d1dbe5;
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-}
-
-.tools-panel-title {
-    -fx-text-fill: #16324f;
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-}
-
-.panel-button-primary,
-.panel-button-secondary,
-.btn-azul {
-    -fx-pref-height: 38px;
-    -fx-background-radius: 6;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.panel-button-primary,
-.btn-azul {
-    -fx-background-color: #004a8d;
-    -fx-text-fill: #ffffff;
-}
-
-.panel-button-primary:hover,
-.btn-azul:hover {
-    -fx-background-color: #003666;
-}
-
-.panel-button-secondary {
-    -fx-background-color: #f7941d;
-    -fx-text-fill: #ffffff;
-}
-
-.panel-button-secondary:hover {
-    -fx-background-color: #e7840d;
-}
-
-/* ==========================================================================
    6. ÍCONES DE AÇÃO NAS TABELAS (EDITAR / EXCLUIR)
    ========================================================================== */
 .editar,
@@ -246,46 +180,11 @@
     -fx-background-image: url("../images/lixo-red.png");
 }
 
-/* ==========================================================================
-   7. DIÁLOGOS E POPUPS CUSTOMIZADOS
-   ========================================================================== */
-.dialog-pane.model-dialog,
-.popup-edicao-agendamento,
-.model-dialog-form {
-    -fx-background-color: #ffffff;
-}
-
-.model-dialog > .header-panel {
-    -fx-background-color: #ffffff;
-    -fx-padding: 18 22 10 22;
-}
-
-.model-dialog > .header-panel .label {
-    -fx-text-fill: #16324f;
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-}
-
-.model-dialog > .content {
-    -fx-padding: 12 22 20 22;
-}
-
-.model-dialog-label,
-.edicao-agendamento .label {
-    -fx-text-fill: #26384b;
-    -fx-font-size: 13px;
-}
-
 /*
-UTILIZAR CSS ABAIXO
+CARDS
  */
-
 .card {
     -fx-background-color: -color-bg-subtle;
     -fx-border-color: -color-border-muted;
     -fx-border-radius: 8px;
-}
-
-.card-title {
-
 }
