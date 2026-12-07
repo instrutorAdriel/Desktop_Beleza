@@ -14,6 +14,27 @@
 
     -color-cell-border-selected: #004a8d;
     -color-accent-border-focused: #004a8d;
+
+    -color-link-fg: #004a8d;
+    -color-link-fg-visited: #004a8d;
+    -color-link-fg-armed: #004a8d;
+}
+
+.hyperlink {
+    -fx-text-fill: #004a8d;
+    -fx-underline: true;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.hyperlink:hover {
+    -fx-text-fill: #003666;
+}
+
+.hyperlink:visited,
+.hyperlink:armed {
+    -fx-text-fill: #004a8d;
 }
 
 /* ==========================================================================

@@ -63,7 +63,7 @@
                   </VBox>
                   <VBox spacing="10.0">
                      <children>
-                        <Hyperlink onAction="#irParaAtualizarSenha" styleClass="texto-link" text="Esqueceu a senha?" textFill="#004a8d" underline="true">
+                        <Hyperlink onAction="#irParaAtualizarSenha" text="Esqueceu a senha?" textFill="#004a8d" underline="true">
                            <font>
                               <Font size="13.0" />
                            </font>
