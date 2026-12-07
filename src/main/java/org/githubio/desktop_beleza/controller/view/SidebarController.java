@@ -1,8 +1,10 @@
 package org.githubio.desktop_beleza.controller.view;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import org.githubio.desktop_beleza.MainApplication;
+import org.githubio.desktop_beleza.util.AlertaUtil;
 import org.githubio.desktop_beleza.util.Tela;
 import org.githubio.desktop_beleza.util.ViewNavigator;
 
@@ -49,12 +51,26 @@ public class SidebarController {
 
     @FXML
     public void logout() {
+        boolean confirmado = AlertaUtil.exibirConfirmacaoAlerta(
+                "Confirmar Saída",
+                "Deseja realmente sair do sistema?",
+                "Sua sessão atual será encerrada e você voltará para a tela de login."
+        );
+
+        if (!confirmado) {
+            return;
+        }
+
         ViewNavigator.clearCache();
         MainApplication.setUsuario("");
         try {
             MainApplication.setRoot("LoginView");
         } catch (IOException e) {
-            e.printStackTrace();
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.ERROR,
+                    "Erro de Navegação",
+                    "Não foi possível retornar à tela de login: " + e.getMessage()
+            );
         }
     }
 }
