@@ -110,4 +110,30 @@ public class UnidadeService {
             throw new DadosInvalidosException("Selecione uma situação válida para a unidade.");
         }
     }
+
+    public void excluir(Unidade unidade) throws DadosInvalidosException, SQLException {
+        if (unidade == null || unidade.getId() <= 0) {
+            throw new DadosInvalidosException("Selecione uma unidade na tabela para excluir.");
+        }
+
+        if (!"D".equals(unidade.getSituacao())) {
+            throw new DadosInvalidosException(
+                    "Apenas unidades desativadas podem ser excluídas. Altere o status para \"Desativada\" antes de excluir."
+            );
+        }
+
+        if (repository.possuiRegistrosVinculados(unidade.getId())) {
+            throw new DadosInvalidosException(
+                    "Esta unidade possui procedimentos ou registros vinculados no banco de dados e não pode ser excluída."
+            );
+        }
+
+        try {
+            repository.excluir(unidade.getId());
+        } catch (java.sql.SQLIntegrityConstraintViolationException e) {
+            throw new DadosInvalidosException(
+                    "Não é possível excluir esta unidade porque existem registros vinculados a ela no banco de dados."
+            );
+        }
+    }
 }

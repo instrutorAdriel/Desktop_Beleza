@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.lang.String?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -55,6 +56,12 @@
                   <Button maxWidth="1.7976931348623157E308" onAction="#novoCadastro" styleClass="button-outlined" text="Limpar" />
                   <Button maxWidth="1.7976931348623157E308" onAction="#abrirDisponibilizarProcedimento" styleClass="accent" text="Disponibilizar Procedimentos" />
                   <Button maxWidth="1.7976931348623157E308" onAction="#abrirVinculoProcedimento" styleClass="button-outlined" text="Gerenciar procedimentos" />
+                  <Button maxWidth="1.7976931348623157E308" onAction="#excluir" text="Excluir Unidade">
+                     <styleClass>
+                        <String fx:value="danger" />
+                        <String fx:value="button-outlined" />
+                     </styleClass>
+                  </Button>
                </children>
             </VBox>
          </children>

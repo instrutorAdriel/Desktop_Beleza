@@ -180,4 +180,26 @@ public class UnidadeRepository {
             stmt.executeUpdate();
         }
     }
+
+    public boolean possuiRegistrosVinculados(int idUnidade) throws SQLException {
+        String sql = "SELECT 1 FROM produto_unidade WHERE id_unidade = ? LIMIT 1";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idUnidade);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public void excluir(int idUnidade) throws SQLException {
+        String sql = "DELETE FROM unidade WHERE id_unidade = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idUnidade);
+            stmt.executeUpdate();
+        }
+    }
 }

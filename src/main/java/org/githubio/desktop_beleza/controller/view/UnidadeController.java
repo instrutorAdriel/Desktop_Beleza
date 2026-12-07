@@ -179,4 +179,41 @@ public class UnidadeController implements Initializable {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível abrir a tela de vínculo: " + e.getMessage());
         }
     }
+
+    @FXML
+    private void excluir() {
+        if (unidadeSelecionada == null) {
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.WARNING,
+                    "Nenhuma Unidade Selecionada",
+                    "Selecione uma unidade na tabela antes de excluir."
+            );
+            return;
+        }
+
+        boolean confirmado = AlertaUtil.exibirConfirmacaoAlerta(
+                "Confirmação de Exclusão",
+                "Deseja realmente excluir esta unidade?",
+                "A unidade \"" + unidadeSelecionada.getNome() + "\" será removida permanentemente."
+        );
+
+        if (!confirmado) {
+            return;
+        }
+
+        try {
+            unidadeService.excluir(unidadeSelecionada);
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "Exclusão Concluída",
+                    "Unidade excluída com sucesso!"
+            );
+            limparCampos();
+            carregarTabela();
+        } catch (DadosInvalidosException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Exclusão Não Permitida", e.getMessage());
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível excluir a unidade: " + e.getMessage());
+        }
+    }
 }
