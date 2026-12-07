@@ -261,11 +261,11 @@ public class AgendaController {
     }
 
     private void atualizarVisaoGeral() {
-        String usuario = MainApplication.getUsuario();
+        String emailUsuario = MainApplication.getInstrutor().getUsuario().getEmail();
         try {
-            lblPraticasDoMes.setText(String.valueOf(agendamentoService.contarPraticasDoMes(usuario)));
-            lblVagasOcupadas.setText(agendamentoService.calcularPercentualVagasOcupadas(usuario) + "%");
-            lblTurmasAtivas.setText(String.valueOf(agendamentoService.contarTurmasAtivas(usuario)));
+            lblPraticasDoMes.setText(String.valueOf(agendamentoService.contarPraticasDoMes(emailUsuario)));
+            lblVagasOcupadas.setText(agendamentoService.calcularPercentualVagasOcupadas(emailUsuario) + "%");
+            lblTurmasAtivas.setText(String.valueOf(agendamentoService.contarTurmasAtivas(emailUsuario)));
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro nos Indicadores", "Não foi possível atualizar os indicadores: " + e.getMessage());
         }
