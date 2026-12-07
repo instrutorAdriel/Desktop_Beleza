@@ -1,4 +1,4 @@
-package org.githubio.desktop_beleza.controller;
+package org.githubio.desktop_beleza.controller.view;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;

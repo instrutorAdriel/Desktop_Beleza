@@ -1,6 +1,8 @@
 package org.githubio.desktop_beleza.model.dao;
 
 import org.githubio.desktop_beleza.config.DatabaseConnection;
+import org.githubio.desktop_beleza.model.Instrutor;
+import org.githubio.desktop_beleza.model.Usuario;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.sql.Connection;
@@ -77,6 +79,35 @@ public class LoginDAO {
             stmt.setInt(1, idUsuario);
             stmt.setInt(2, idUsuario);
             stmt.executeUpdate();
+        }
+    }
+
+    public Instrutor buscarInstrutorPorEmail(String email) {
+        String sql = """
+                SELECT u.id_usuario, u.nome_usuario, u.email, u.senha, u.situacao, i.id_instrutor FROM instrutor i 
+                INNER JOIN usuario u ON u.id_usuario = i.id_usuario
+                 WHERE email = ?
+                """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                Usuario usuario = new Usuario(rs.getInt("id_usuario"),
+                        rs.getString("nome_usuario"),
+                        rs.getString("email"),
+                        rs.getString("senha"),
+                        rs.getString("situacao").charAt(0));
+                Instrutor instrutor = new Instrutor(rs.getInt("id_instrutor"), usuario);
+
+                return instrutor;
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao buscar instrutor por email", e);
         }
     }
 }

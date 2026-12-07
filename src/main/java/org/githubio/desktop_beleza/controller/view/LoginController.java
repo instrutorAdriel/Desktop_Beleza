@@ -1,4 +1,4 @@
-package org.githubio.desktop_beleza.controller;
+package org.githubio.desktop_beleza.controller.view;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -113,7 +113,7 @@ public class LoginController {
             if (tarefaLogin.getValue()) {
                 // Login OK: guarda o usuário e carrega a agenda EM BACKGROUND.
                 // O popup continua aberto e só fecha quando a agenda estiver pronta.
-                MainApplication.setUsuario(emailDigitado);
+                MainApplication.setInstrutor(new LoginDAO().buscarInstrutorPorEmail(emailDigitado));
                 MainApplication.setRootAsync(
                         "MainView",
                         popupLoading::close,              // sucesso: fecha o popup

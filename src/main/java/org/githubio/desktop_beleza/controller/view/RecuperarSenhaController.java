@@ -1,4 +1,4 @@
-package org.githubio.desktop_beleza.controller;
+package org.githubio.desktop_beleza.controller.view;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

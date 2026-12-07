@@ -1,4 +1,4 @@
-package org.githubio.desktop_beleza.controller;
+package org.githubio.desktop_beleza.controller.view;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
@@ -13,9 +13,7 @@ import org.githubio.desktop_beleza.model.Modelo;
 import org.githubio.desktop_beleza.model.dao.ModeloDAO;
 
 import java.net.URL;
-import java.sql.Date;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
 
 public class ModeloController implements Initializable {

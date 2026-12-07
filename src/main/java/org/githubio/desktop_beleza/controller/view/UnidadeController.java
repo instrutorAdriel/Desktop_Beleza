@@ -1,4 +1,4 @@
-package org.githubio.desktop_beleza.controller;
+package org.githubio.desktop_beleza.controller.view;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -11,6 +11,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
+import org.githubio.desktop_beleza.controller.VinculoServicoUnidadeController;
 import org.githubio.desktop_beleza.model.dao.ServicosDAO;
 import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.model.dao.UnidadeDAO;

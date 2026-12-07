@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxWidth="420.0" minWidth="420.0" prefWidth="420.0" spacing="16.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.forms.CadastroTurmaController">
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+    <children>
+        <VBox spacing="4.0">
+            <children>
+                <Label styleClass="title-2" text="Nova Turma" />
+                <Label styleClass="text-muted" text="Preencha os dados para cadastrar uma turma prática." />
+            </children>
+        </VBox>
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Nome da Turma" />
+                <TextField fx:id="txtNomeTurma" maxWidth="1.7976931348623157E308" promptText="Ex: Cabeleireiro - Turma 2026.1" />
+            </children>
+        </VBox>
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Turno" />
+                <ComboBox fx:id="cbTurno" maxWidth="1.7976931348623157E308" promptText="Selecione o turno..." />
+            </children>
+        </VBox>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <VBox.margin>
+                <Insets top="8.0" />
+            </VBox.margin>
+            <children>
+                <Button cancelButton="true" onAction="#onCancelarClick" styleClass="button-outlined" text="Cancelar" />
+                <Button defaultButton="true" onAction="#onSalvarClick" styleClass="accent" text="Salvar Turma" />
+            </children>
+        </HBox>
+    </children>
+</VBox>
