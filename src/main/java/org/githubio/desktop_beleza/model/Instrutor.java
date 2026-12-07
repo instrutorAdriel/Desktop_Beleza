@@ -18,4 +18,9 @@ public class Instrutor {
     public Usuario getUsuario() {
         return usuario;
     }
+
+    @Override
+    public String toString() {
+        return usuario != null ? usuario.getEmail() : "";
+    }
 }

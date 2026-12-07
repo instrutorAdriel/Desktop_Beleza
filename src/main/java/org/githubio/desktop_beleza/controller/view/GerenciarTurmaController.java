@@ -6,21 +6,20 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
+import org.githubio.desktop_beleza.controller.forms.CadastroTurmaController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
-import org.githubio.desktop_beleza.model.Instrutor;
 import org.githubio.desktop_beleza.model.Turma;
 import org.githubio.desktop_beleza.model.enums.Turno;
 import org.githubio.desktop_beleza.service.TurmaService;
+import org.githubio.desktop_beleza.util.AlertaUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -80,7 +79,7 @@ public class GerenciarTurmaController {
             listaOriginal.setAll(turmaService.buscarPorNome(txtBusca.getText()));
             tabelaUsuarios.sort();
         } catch (SQLException e) {
-            exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível buscar as turmas: " + e.getMessage());
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível buscar as turmas: " + e.getMessage());
         }
     }
 
@@ -97,30 +96,27 @@ public class GerenciarTurmaController {
 
                 btnEditar.setOnAction(event -> {
                     Turma turmaSelecionada = getTableView().getItems().get(getIndex());
-                    abrirJanelaEdicao(turmaSelecionada);
+                    abrirFormularioTurma(turmaSelecionada);
                 });
 
                 btnExcluir.setOnAction(event -> {
                     Turma turmaSelecionada = getTableView().getItems().get(getIndex());
-                    Alert alerta = new Alert(
-                            Alert.AlertType.CONFIRMATION,
-                            "Excluir a turma " + turmaSelecionada.getNome_turma() + "?",
-                            ButtonType.YES,
-                            ButtonType.NO
+                    boolean confirmado = AlertaUtil.exibirConfirmacaoAlerta(
+                            "Confirmação de Exclusão",
+                            "Deseja realmente excluir esta turma?",
+                            "A turma \"" + turmaSelecionada.getNome_turma() + "\" será removida permanentemente."
                     );
-                    alerta.setTitle("Confirmação de Exclusão");
-                    alerta.showAndWait().ifPresent(response -> {
-                        if (response == ButtonType.YES) {
-                            try {
-                                turmaService.excluir(turmaSelecionada.getId_turma());
-                                listaOriginal.remove(turmaSelecionada);
-                            } catch (DadosInvalidosException e) {
-                                exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
-                            } catch (SQLException e) {
-                                exibirAlerta(Alert.AlertType.ERROR, "Erro ao Excluir", "Não foi possível excluir a turma: " + e.getMessage());
-                            }
+
+                    if (confirmado) {
+                        try {
+                            turmaService.excluir(turmaSelecionada.getId_turma());
+                            listaOriginal.remove(turmaSelecionada);
+                        } catch (DadosInvalidosException e) {
+                            AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
+                        } catch (SQLException e) {
+                            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro ao Excluir", "Não foi possível excluir a turma: " + e.getMessage());
                         }
-                    });
+                    }
                 });
             }
 
@@ -137,92 +133,35 @@ public class GerenciarTurmaController {
             listaOriginal.setAll(turmaService.listarTodas());
             tabelaUsuarios.sort();
         } catch (SQLException e) {
-            exibirAlerta(Alert.AlertType.ERROR, "Erro ao Carregar Dados", "Erro ao listar turmas: " + e.getMessage());
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro ao Carregar Dados", "Erro ao listar turmas: " + e.getMessage());
         }
-    }
-
-    private void abrirJanelaEdicao(Turma turma) {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Editar Turma");
-
-        TextField txtTurma = new TextField(turma.getNome_turma());
-
-        ComboBox<Turno> cbTurno = new ComboBox<>();
-        cbTurno.getItems().addAll(Turno.values());
-        cbTurno.setValue(turma.getTurno());
-
-        ComboBox<String> cbStatus = new ComboBox<>();
-        cbStatus.getItems().addAll("Em Andamento", "Finalizada");
-        cbStatus.setValue(turma.getSituacaoFormatada());
-
-        ComboBox<Instrutor> cbInstrutor = new ComboBox<>();
-        try {
-            cbInstrutor.getItems().addAll(turmaService.listarInstrutores());
-            cbInstrutor.getItems().stream()
-                    .filter(i -> i.getId_instrutor() == turma.getInstrutor().getId_instrutor())
-                    .findFirst()
-                    .ifPresent(cbInstrutor::setValue);
-        } catch (SQLException e) {
-            exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar os instrutores.");
-            return;
-        }
-
-        VBox layout = new VBox(10,
-                new Label("Turma:"), txtTurma,
-                new Label("Turno:"), cbTurno,
-                new Label("Instrutor:"), cbInstrutor,
-                new Label("Status:"), cbStatus
-        );
-        layout.setPadding(new Insets(20));
-        dialog.getDialogPane().setContent(layout);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-
-        dialog.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) {
-                Turma turmaEditada = new Turma(
-                        turma.getId_turma(),
-                        txtTurma.getText(),
-                        cbInstrutor.getValue(),
-                        cbTurno.getValue(),
-                        "Em Andamento".equals(cbStatus.getValue()) ? 'A' : 'C'
-                );
-
-                try {
-                    turmaService.atualizar(turmaEditada);
-                    atualizarTabela();
-                } catch (DadosInvalidosException e) {
-                    exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
-                } catch (SQLException e) {
-                    exibirAlerta(Alert.AlertType.ERROR, "Erro ao Atualizar", "Erro ao salvar alterações: " + e.getMessage());
-                }
-            }
-        });
     }
 
     @FXML
     void abrirTelaCadastroPopUp() {
+        abrirFormularioTurma(null);
+    }
+
+    private void abrirFormularioTurma(Turma turmaParaEditar) {
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("forms/RegistrarTurmaForm.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
+
+            CadastroTurmaController formController = fxmlLoader.getController();
+            if (turmaParaEditar != null) {
+                formController.setTurmaEdicao(turmaParaEditar);
+            }
+
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.setWidth(460);
-            stage.setHeight(360);
-            stage.setTitle("Cadastrar Nova Turma");
+            stage.setTitle(turmaParaEditar == null ? "Cadastrar Nova Turma" : "Editar Turma");
             stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
 
             stage.setOnHiding(event -> atualizarTabela());
             stage.show();
         } catch (IOException e) {
-            exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de cadastro.");
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de turma.");
         }
-    }
-
-    private void exibirAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alert = new Alert(tipo);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
     }
 }
