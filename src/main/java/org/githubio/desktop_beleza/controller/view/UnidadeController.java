@@ -148,7 +148,7 @@ public class UnidadeController implements Initializable {
     }
 
     @FXML
-    private void abrirVinculoServico() {
+    private void abrirVinculoProcedimento() {
         try {
             URL telaVinculo = MainApplication.class.getResource("forms/VinculoProcedimentoUnidadeForm.fxml");
             if (telaVinculo == null) {
@@ -160,7 +160,7 @@ public class UnidadeController implements Initializable {
 
             VinculoProcedimentoUnidadeFormController controller = loader.getController();
             controller.setUnidades(unidadeService.listarTodasUnidades());
-            controller.setServicos(unidadeService.listarTodosProdutos());
+            controller.setProcedimentos(unidadeService.listarTodosProdutos());
             controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());
 
             Stage stage = new Stage();

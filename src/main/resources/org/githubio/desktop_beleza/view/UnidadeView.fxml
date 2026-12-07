@@ -54,7 +54,7 @@
                   </Button>
                   <Button maxWidth="1.7976931348623157E308" onAction="#novoCadastro" styleClass="button-outlined" text="Limpar" />
                   <Button maxWidth="1.7976931348623157E308" onAction="#abrirDisponibilizarProcedimento" styleClass="accent" text="Disponibilizar Procedimentos" />
-                  <Button maxWidth="1.7976931348623157E308" onAction="#abrirVinculoServico" styleClass="button-outlined" text="Gerenciar procedimentos" />
+                  <Button maxWidth="1.7976931348623157E308" onAction="#abrirVinculoProcedimento" styleClass="button-outlined" text="Gerenciar procedimentos" />
                </children>
             </VBox>
          </children>

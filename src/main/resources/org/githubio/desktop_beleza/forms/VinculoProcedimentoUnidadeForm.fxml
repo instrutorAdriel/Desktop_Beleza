@@ -43,7 +43,7 @@
     <VBox spacing="6.0">
         <children>
             <Label text="Procedimentos já vinculados" />
-            <ListView fx:id="listaServicosVinculados" prefHeight="150.0">
+            <ListView fx:id="listaProcedimentosVinculados" prefHeight="150.0">
                 <placeholder>
                     <Label styleClass="text-muted" text="Nenhum procedimento vinculado a esta unidade" />
                 </placeholder>

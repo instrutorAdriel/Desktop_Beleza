@@ -20,7 +20,7 @@ public class VinculoProcedimentoUnidadeFormController {
 
     @FXML private ComboBox<Unidade> cbUnidade;
     @FXML private ComboBox<Produto> cbProcedimento;
-    @FXML private ListView<Produto> listaServicosVinculados;
+    @FXML private ListView<Produto> listaProcedimentosVinculados;
 
     private final UnidadeService unidadeService = new UnidadeService();
     private List<Produto> todosProdutos = List.of();
@@ -51,7 +51,7 @@ public class VinculoProcedimentoUnidadeFormController {
             }
         });
 
-        listaServicosVinculados.setCellFactory(list -> new ListCell<>() {
+        listaProcedimentosVinculados.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(Produto produto, boolean vazio) {
                 super.updateItem(produto, vazio);
@@ -59,16 +59,16 @@ public class VinculoProcedimentoUnidadeFormController {
             }
         });
 
-        cbUnidade.valueProperty().addListener((observable, anterior, atual) -> atualizarServicosDaUnidade());
+        cbUnidade.valueProperty().addListener((observable, anterior, atual) -> atualizarProcedimentoDaUnidade());
     }
 
     public void setUnidades(List<Unidade> unidades) {
         cbUnidade.setItems(FXCollections.observableArrayList(unidades));
     }
 
-    public void setServicos(List<Produto> produtos) {
+    public void setProcedimentos(List<Produto> produtos) {
         todosProdutos = List.copyOf(produtos);
-        atualizarServicosDaUnidade();
+        atualizarProcedimentoDaUnidade();
     }
 
     public void selecionarUnidade(Unidade unidade) {
@@ -99,7 +99,7 @@ public class VinculoProcedimentoUnidadeFormController {
 
             AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Procedimento vinculado à unidade com sucesso!");
             cbProcedimento.getSelectionModel().clearSelection();
-            atualizarServicosDaUnidade();
+            atualizarProcedimentoDaUnidade();
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
         } catch (SQLException e) {
@@ -110,7 +110,7 @@ public class VinculoProcedimentoUnidadeFormController {
     @FXML
     private void desvincular() {
         Unidade unidade = cbUnidade.getValue();
-        Produto produto = listaServicosVinculados.getSelectionModel().getSelectedItem();
+        Produto produto = listaProcedimentosVinculados.getSelectionModel().getSelectedItem();
 
         if (unidade == null || produto == null) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Seleção Necessária", "Selecione um procedimento vinculado para remover.");
@@ -127,7 +127,7 @@ public class VinculoProcedimentoUnidadeFormController {
 
         try {
             unidadeService.desvincularServico(unidade, produto);
-            atualizarServicosDaUnidade();
+            atualizarProcedimentoDaUnidade();
             AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Procedimento desvinculado da unidade.");
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Operação Não Permitida", e.getMessage());
@@ -136,17 +136,17 @@ public class VinculoProcedimentoUnidadeFormController {
         }
     }
 
-    private void atualizarServicosDaUnidade() {
+    private void atualizarProcedimentoDaUnidade() {
         Unidade unidade = cbUnidade.getValue();
         if (unidade == null) {
-            listaServicosVinculados.getItems().clear();
+            listaProcedimentosVinculados.getItems().clear();
             cbProcedimento.getItems().clear();
             return;
         }
 
         try {
             List<Produto> vinculados = unidadeService.listarServicosVinculados(unidade.getId());
-            listaServicosVinculados.setItems(FXCollections.observableArrayList(vinculados));
+            listaProcedimentosVinculados.setItems(FXCollections.observableArrayList(vinculados));
 
             Set<Integer> idsVinculados = vinculados.stream()
                     .map(Produto::getId)
@@ -157,7 +157,7 @@ public class VinculoProcedimentoUnidadeFormController {
                             .toList()
             ));
         } catch (SQLException e) {
-            listaServicosVinculados.getItems().clear();
+            listaProcedimentosVinculados.getItems().clear();
             cbProcedimento.getItems().clear();
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar os procedimentos desta unidade.");
         }
