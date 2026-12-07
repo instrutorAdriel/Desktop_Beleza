@@ -11,8 +11,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.controller.forms.DisponibilizarServicoFormController;
-import org.githubio.desktop_beleza.controller.forms.VinculoServicoUnidadeFormController;
+import org.githubio.desktop_beleza.controller.forms.DisponibilizarProcedimentoFormController;
+import org.githubio.desktop_beleza.controller.forms.VinculoProcedimentoUnidadeFormController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Unidade;
 import org.githubio.desktop_beleza.service.UnidadeService;
@@ -122,17 +122,17 @@ public class UnidadeController implements Initializable {
     }
 
     @FXML
-    private void abrirDisponibilizarServico() {
+    private void abrirDisponibilizarProcedimento() {
         try {
-            URL formUrl = MainApplication.class.getResource("forms/DisponibilizarServicoForm.fxml");
+            URL formUrl = MainApplication.class.getResource("forms/DisponibilizarProcedimentoForm.fxml");
             if (formUrl == null) {
-                throw new IOException("Arquivo DisponibilizarServicoForm.fxml não encontrado.");
+                throw new IOException("Arquivo DisponibilizarProcedimentoForm.fxml não encontrado.");
             }
 
             FXMLLoader loader = new FXMLLoader(formUrl);
             Parent root = loader.load();
 
-            DisponibilizarServicoFormController controller = loader.getController();
+            DisponibilizarProcedimentoFormController controller = loader.getController();
             controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());
 
             Stage stage = new Stage();
@@ -150,7 +150,7 @@ public class UnidadeController implements Initializable {
     @FXML
     private void abrirVinculoServico() {
         try {
-            URL telaVinculo = MainApplication.class.getResource("forms/VinculoServicoUnidadeForm.fxml");
+            URL telaVinculo = MainApplication.class.getResource("forms/VinculoProcedimentoUnidadeForm.fxml");
             if (telaVinculo == null) {
                 throw new IOException("Arquivo da tela de vínculo não encontrado.");
             }
@@ -158,7 +158,7 @@ public class UnidadeController implements Initializable {
             FXMLLoader loader = new FXMLLoader(telaVinculo);
             Parent root = loader.load();
 
-            VinculoServicoUnidadeFormController controller = loader.getController();
+            VinculoProcedimentoUnidadeFormController controller = loader.getController();
             controller.setUnidades(unidadeService.listarTodasUnidades());
             controller.setServicos(unidadeService.listarTodosProdutos());
             controller.selecionarUnidade(tabelaUnidades.getSelectionModel().getSelectedItem());

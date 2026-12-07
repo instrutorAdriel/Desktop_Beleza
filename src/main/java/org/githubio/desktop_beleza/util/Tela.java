@@ -5,7 +5,7 @@ public enum Tela {
     UNIDADES("UnidadeView"),
     TURMAS("GestaoTurmaView"),
     MODELOS("GestaoModeloView"),
-    PROCEDIMENTOS("ServicosView"),
+    PROCEDIMENTOS("ProcedimentosView"),
     HISTORICO("HistoricoView");
 
     private final String nomeArquivo;

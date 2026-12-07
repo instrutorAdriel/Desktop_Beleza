@@ -16,10 +16,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class VinculoServicoUnidadeFormController {
+public class VinculoProcedimentoUnidadeFormController {
 
     @FXML private ComboBox<Unidade> cbUnidade;
-    @FXML private ComboBox<Produto> cbServico;
+    @FXML private ComboBox<Produto> cbProcedimento;
     @FXML private ListView<Produto> listaServicosVinculados;
 
     private final UnidadeService unidadeService = new UnidadeService();
@@ -39,7 +39,7 @@ public class VinculoServicoUnidadeFormController {
             }
         });
 
-        cbServico.setConverter(new StringConverter<>() {
+        cbProcedimento.setConverter(new StringConverter<>() {
             @Override
             public String toString(Produto produto) {
                 return produto == null ? "" : produto.getNome();
@@ -84,7 +84,7 @@ public class VinculoServicoUnidadeFormController {
     @FXML
     private void vincular() {
         Unidade unidade = cbUnidade.getValue();
-        Produto produto = cbServico.getValue();
+        Produto produto = cbProcedimento.getValue();
 
         try {
             boolean criado = unidadeService.vincularServico(unidade, produto);
@@ -98,7 +98,7 @@ public class VinculoServicoUnidadeFormController {
             }
 
             AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Procedimento vinculado à unidade com sucesso!");
-            cbServico.getSelectionModel().clearSelection();
+            cbProcedimento.getSelectionModel().clearSelection();
             atualizarServicosDaUnidade();
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
@@ -140,7 +140,7 @@ public class VinculoServicoUnidadeFormController {
         Unidade unidade = cbUnidade.getValue();
         if (unidade == null) {
             listaServicosVinculados.getItems().clear();
-            cbServico.getItems().clear();
+            cbProcedimento.getItems().clear();
             return;
         }
 
@@ -151,14 +151,14 @@ public class VinculoServicoUnidadeFormController {
             Set<Integer> idsVinculados = vinculados.stream()
                     .map(Produto::getId)
                     .collect(Collectors.toSet());
-            cbServico.setItems(FXCollections.observableArrayList(
+            cbProcedimento.setItems(FXCollections.observableArrayList(
                     todosProdutos.stream()
                             .filter(produto -> !idsVinculados.contains(produto.getId()))
                             .toList()
             ));
         } catch (SQLException e) {
             listaServicosVinculados.getItems().clear();
-            cbServico.getItems().clear();
+            cbProcedimento.getItems().clear();
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar os procedimentos desta unidade.");
         }
     }

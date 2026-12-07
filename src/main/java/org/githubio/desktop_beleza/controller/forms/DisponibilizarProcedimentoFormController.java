@@ -19,7 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-public class DisponibilizarServicoFormController {
+public class DisponibilizarProcedimentoFormController {
 
     @FXML private ComboBox<Unidade> cbUnidade;
     @FXML private ComboBox<Produto> cbServico;

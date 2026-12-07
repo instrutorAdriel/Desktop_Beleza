@@ -17,7 +17,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.MainApplication;
-import org.githubio.desktop_beleza.controller.forms.DisponibilizarServicoFormController;
+import org.githubio.desktop_beleza.controller.forms.DisponibilizarProcedimentoFormController;
 import org.githubio.desktop_beleza.controller.forms.ServicoFormController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Produto;
@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class ServicosController implements Initializable {
+public class ProcedimentosController implements Initializable {
 
     @FXML private TableView<Produto> tabelaServicos;
     @FXML private TableColumn<Produto, String> colNome;
@@ -103,7 +103,7 @@ public class ServicosController implements Initializable {
                     ? produtoService.listarTodos()
                     : produtoService.listarPorUnidade(unidade.getId()));
         } catch (SQLException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível carregar os serviços: " + e.getMessage());
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível carregar os procedimentos: " + e.getMessage());
         }
     }
 
@@ -114,9 +114,9 @@ public class ServicosController implements Initializable {
 
     private void abrirFormularioServico(Produto produtoParaEditar) {
         try {
-            URL formUrl = MainApplication.class.getResource("forms/RegistrarServicoForm.fxml");
+            URL formUrl = MainApplication.class.getResource("forms/RegistrarProcedimentoForm.fxml");
             if (formUrl == null) {
-                throw new IOException("Arquivo RegistrarServicoForm.fxml não encontrado.");
+                throw new IOException("Arquivo RegistrarProcedimentoForm.fxml não encontrado.");
             }
 
             FXMLLoader loader = new FXMLLoader(formUrl);
@@ -132,7 +132,7 @@ public class ServicosController implements Initializable {
             Stage stage = new Stage();
             stage.initOwner(tabelaServicos.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setTitle(produtoParaEditar == null ? "Cadastrar Novo Serviço" : "Editar Serviço");
+            stage.setTitle(produtoParaEditar == null ? "Cadastrar Novo Procedimento" : "Editar Procedimento");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
 
@@ -142,7 +142,7 @@ public class ServicosController implements Initializable {
             });
             stage.show();
         } catch (IOException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de serviço.");
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de procedimento.");
         }
     }
 
@@ -183,8 +183,8 @@ public class ServicosController implements Initializable {
     private void confirmarExclusao(Produto produto) {
         boolean confirmado = AlertaUtil.exibirConfirmacaoAlerta(
                 "Confirmação de Exclusão",
-                "Deseja realmente excluir este serviço?",
-                "O serviço \"" + produto.getNome() + "\" será removido permanentemente."
+                "Deseja realmente excluir este procedimento?",
+                "O procedimento \"" + produto.getNome() + "\" será removido permanentemente."
         );
 
         if (!confirmado) return;
@@ -195,28 +195,28 @@ public class ServicosController implements Initializable {
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Exclusão Não Permitida", e.getMessage());
         } catch (SQLException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro ao Excluir", "Não foi possível excluir o serviço: " + e.getMessage());
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro ao Excluir", "Não foi possível excluir o procedimento: " + e.getMessage());
         }
     }
 
     @FXML
     private void disponibilizarAgendamento() {
         try {
-            URL formUrl = MainApplication.class.getResource("forms/DisponibilizarServicoForm.fxml");
+            URL formUrl = MainApplication.class.getResource("forms/DisponibilizarProcedimentoForm.fxml");
             if (formUrl == null) {
-                throw new IOException("Arquivo DisponibilizarServicoForm.fxml não encontrado.");
+                throw new IOException("Arquivo DisponibilizarProcedimentoForm.fxml não encontrado.");
             }
 
             FXMLLoader loader = new FXMLLoader(formUrl);
             Parent root = loader.load();
 
-            DisponibilizarServicoFormController controller = loader.getController();
+            DisponibilizarProcedimentoFormController controller = loader.getController();
             controller.selecionarUnidade(unidadeSelecionada());
 
             Stage stage = new Stage();
             stage.initOwner(tabelaServicos.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setTitle("Disponibilizar Serviço na Agenda");
+            stage.setTitle("Disponibilizar Procedimento na Agenda");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
             stage.showAndWait();

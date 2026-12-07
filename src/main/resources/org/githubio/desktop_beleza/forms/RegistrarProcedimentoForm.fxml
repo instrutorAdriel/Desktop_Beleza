@@ -8,16 +8,14 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxWidth="440.0" minWidth="440.0" prefWidth="440.0" spacing="16.0"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.githubio.desktop_beleza.controller.forms.ServicoFormController">
+<VBox maxWidth="440.0" minWidth="440.0" prefWidth="440.0" spacing="16.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.forms.ServicoFormController">
     <padding>
         <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
     </padding>
     <children>
         <VBox spacing="4.0">
             <children>
-                <Label fx:id="lblTitulo" styleClass="title-2" text="Novo Serviço" />
+                <Label fx:id="lblTitulo" styleClass="title-2" text="Novo Procedimento" />
                 <Label fx:id="lblSubtitulo" styleClass="text-muted" text="Preencha o nome e a descrição do procedimento oferecido." wrapText="true" />
             </children>
         </VBox>
@@ -42,7 +40,7 @@
             </VBox.margin>
             <children>
                 <Button cancelButton="true" onAction="#onCancelarClick" styleClass="button-outlined" text="Cancelar" />
-                <Button fx:id="btnSalvar" defaultButton="true" onAction="#onSalvarClick" styleClass="accent" text="Salvar Serviço" />
+                <Button fx:id="btnSalvar" defaultButton="true" onAction="#onSalvarClick" styleClass="accent" text="Salvar Procedimento" />
             </children>
         </HBox>
     </children>
