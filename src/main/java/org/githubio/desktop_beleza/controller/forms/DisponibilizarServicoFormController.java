@@ -167,7 +167,7 @@ public class DisponibilizarServicoFormController {
             boolean criada = disponibilidadeService.disponibilizar(disponibilidade, turma);
 
             String mensagem = criada
-                    ? "Serviço disponibilizado na agenda da unidade com sucesso!"
+                    ? "Procedimento disponibilizado na agenda da unidade com sucesso!"
                     : "Já existia disponibilidade neste horário; as vagas foram somadas com sucesso!";
 
             AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Disponibilidade Registrada", mensagem);
@@ -175,7 +175,7 @@ public class DisponibilizarServicoFormController {
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
         } catch (SQLException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Erro ao disponibilizar serviço: " + e.getMessage());
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Erro ao disponibilizar procedimento: " + e.getMessage());
         }
     }
 

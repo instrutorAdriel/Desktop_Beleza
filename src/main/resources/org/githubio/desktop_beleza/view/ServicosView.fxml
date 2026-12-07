@@ -10,9 +10,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.ServicosController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.ServicosController">
    <children>
-      <Label styleClass="title-1" text="Gerenciamento de Serviços" />
+      <Label styleClass="title-1" text="Gerenciamento de Procedimentos" />
       <HBox>
          <children>
             <ComboBox fx:id="cbUnidade" minWidth="240.0" prefWidth="240.0" promptText="Selecione a unidade" />
@@ -38,7 +38,7 @@
                   <Label maxWidth="Infinity" styleClass="title-4" text="Filtros e Ações" />
                   <TextField fx:id="txtBuscar" promptText="Buscar por nome ou descrição..." />
                   <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#buscar" styleClass="button-outlined" text="Buscar" />
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#abrirDialogoAdicionar" styleClass="accent" text="Adicionar Serviço" />
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#abrirDialogoAdicionar" styleClass="accent" text="Adicionar Procedimento" />
                   <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#disponibilizarAgendamento" styleClass="button-outlined" text="Disponibilizar Agendamento" />
                </children>
             </VBox>

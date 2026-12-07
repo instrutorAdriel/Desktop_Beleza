@@ -71,6 +71,22 @@ public class TurmaFormController {
             }
         }
 
+        // Campo Instrutor
+        cbInstrutor = new ComboBox<>();
+        cbInstrutor.setMaxWidth(Double.MAX_VALUE);
+        try {
+            cbInstrutor.getItems().addAll(turmaService.listarInstrutores());
+            if (turma.getInstrutor() != null) {
+                cbInstrutor.getItems().stream()
+                        .filter(i -> i.getId_instrutor() == turma.getInstrutor().getId_instrutor())
+                        .findFirst()
+                        .ifPresent(cbInstrutor::setValue);
+            }
+        } catch (SQLException e) {
+            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar a lista de instrutores.");
+        }
+        VBox boxInstrutor = new VBox(6.0, new Label("Instrutor"), cbInstrutor);
+
         // Campo Status
         cbStatus = new ComboBox<>();
         cbStatus.setMaxWidth(Double.MAX_VALUE);
@@ -80,7 +96,8 @@ public class TurmaFormController {
 
         // Insere os campos logo antes da barra de botões (último filho do VBox raiz)
         int indiceBotoes = rootContainer.getChildren().size() - 1;
-        rootContainer.getChildren().add(indiceBotoes, boxStatus);
+        rootContainer.getChildren().add(indiceBotoes, boxInstrutor);
+        rootContainer.getChildren().add(indiceBotoes + 1, boxStatus);
     }
 
     @FXML
