@@ -3,6 +3,7 @@ package org.githubio.desktop_beleza.service;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Instrutor;
 import org.githubio.desktop_beleza.model.Turma;
+import org.githubio.desktop_beleza.model.enums.Turno;
 import org.githubio.desktop_beleza.repository.TurmaRepository;
 
 import java.sql.SQLException;
@@ -92,5 +93,54 @@ public class TurmaService {
         if (turma.getInstrutor().getUsuario() == null || turma.getInstrutor().getUsuario().getId_usuario() <= 0) {
             throw new DadosInvalidosException("Os dados de usuário do instrutor estão incompletos.");
         }
+    }
+
+    public boolean correspondeAosFiltros(Turma turma, String termoBusca, String filtroStatus, Turno filtroTurno) {
+        if (turma == null) {
+            return false;
+        }
+
+        if (!correspondeAoStatus(turma.getSituacao(), filtroStatus)) {
+            return false;
+        }
+
+        if (filtroTurno != null && turma.getTurno() != filtroTurno) {
+            return false;
+        }
+
+        if (termoBusca == null || termoBusca.isBlank()) {
+            return true;
+        }
+
+        String termo = termoBusca.trim().toLowerCase();
+        String nomeTurma = turma.getNome_turma() != null ? turma.getNome_turma().toLowerCase() : "";
+        String emailInstrutor = turma.getEmailInstrutor() != null ? turma.getEmailInstrutor().toLowerCase() : "";
+        String nomeTurno = turma.getTurno() != null ? turma.getTurno().getNome().toLowerCase() : "";
+        String status = turma.getSituacaoFormatada() != null ? turma.getSituacaoFormatada().toLowerCase() : "";
+
+        return nomeTurma.contains(termo)
+                || emailInstrutor.contains(termo)
+                || nomeTurno.contains(termo)
+                || status.contains(termo);
+    }
+
+    private boolean correspondeAoStatus(char situacao, String filtroStatus) {
+        if (filtroStatus == null || filtroStatus.isBlank() || "Todas".equalsIgnoreCase(filtroStatus)) {
+            return true;
+        }
+        return switch (filtroStatus) {
+            case "Ativas" -> situacao == 'A';
+            case "Concluídas" -> situacao == 'C';
+            default -> true;
+        };
+    }
+
+    public List<Turma> filtrar(List<Turma> turmas, String termoBusca, String filtroStatus, Turno filtroTurno) {
+        if (turmas == null || turmas.isEmpty()) {
+            return List.of();
+        }
+        return turmas.stream()
+                .filter(turma -> correspondeAosFiltros(turma, termoBusca, filtroStatus, filtroTurno))
+                .toList();
     }
 }
