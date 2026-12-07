@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCrypt;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -128,5 +129,64 @@ public class ModeloService {
         if (nascimento.isAfter(LocalDate.now())) {
             throw new DadosInvalidosException("A data de nascimento não pode ser maior que a data atual.");
         }
+    }
+
+    public List<Modelo> filtrar(List<Modelo> modelos, String termoBusca, String faixaEtaria, Integer mesAniversario) {
+        if (modelos == null || modelos.isEmpty()) {
+            return List.of();
+        }
+
+        String termo = termoBusca != null ? termoBusca.trim().toLowerCase() : "";
+        String termoNumerico = termo.replaceAll("\\D", "");
+        LocalDate hoje = LocalDate.now();
+
+        return modelos.stream()
+                .filter(modelo -> correspondeAoTermo(modelo, termo, termoNumerico))
+                .filter(modelo -> correspondeAFaixaEtaria(modelo.getData_nascimento(), faixaEtaria, hoje))
+                .filter(modelo -> correspondeAoMes(modelo.getData_nascimento(), mesAniversario))
+                .toList();
+    }
+
+    private boolean correspondeAoTermo(Modelo modelo, String termo, String termoNumerico) {
+        if (termo.isEmpty()) {
+            return true;
+        }
+
+        boolean bateNome = modelo.getNome() != null && modelo.getNome().toLowerCase().contains(termo);
+        boolean bateEmail = modelo.getEmail() != null && modelo.getEmail().toLowerCase().contains(termo);
+        boolean bateTelefone = false;
+
+        if (modelo.getTelefone() != null) {
+            String telLimpo = modelo.getTelefone().replaceAll("\\D", "");
+            bateTelefone = modelo.getTelefone().toLowerCase().contains(termo)
+                    || (!termoNumerico.isEmpty() && telLimpo.contains(termoNumerico));
+        }
+
+        return bateNome || bateEmail || bateTelefone;
+    }
+
+    private boolean correspondeAFaixaEtaria(LocalDate nascimento, String faixaEtaria, LocalDate hoje) {
+        if (faixaEtaria == null || faixaEtaria.isBlank() || "Todas as idades".equals(faixaEtaria)) {
+            return true;
+        }
+        if (nascimento == null) {
+            return false;
+        }
+
+        int idade = Period.between(nascimento, hoje).getYears();
+        return switch (faixaEtaria) {
+            case "Menor de 18 anos" -> idade < 18;
+            case "18 a 29 anos" -> idade >= 18 && idade <= 29;
+            case "30 a 49 anos" -> idade >= 30 && idade <= 49;
+            case "50 anos ou mais" -> idade >= 50;
+            default -> true;
+        };
+    }
+
+    private boolean correspondeAoMes(LocalDate nascimento, Integer mesAniversario) {
+        if (mesAniversario == null || mesAniversario <= 0) {
+            return true;
+        }
+        return nascimento != null && nascimento.getMonthValue() == mesAniversario;
     }
 }

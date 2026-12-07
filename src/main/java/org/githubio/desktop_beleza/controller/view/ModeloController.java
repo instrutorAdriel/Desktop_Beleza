@@ -2,6 +2,7 @@ package org.githubio.desktop_beleza.controller.view;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -12,6 +13,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.controller.forms.ModeloFormController;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
@@ -22,6 +24,10 @@ import org.githubio.desktop_beleza.util.AlertaUtil;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.Month;
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class ModeloController implements Initializable {
@@ -32,12 +38,23 @@ public class ModeloController implements Initializable {
     @FXML private TableColumn<Modelo, String> colEmail;
     @FXML private TableColumn<Modelo, String> colDataNascimento;
     @FXML private TableColumn<Modelo, Void> colAcoes;
+
     @FXML private TextField txtBuscar;
+    @FXML private ComboBox<String> cbFaixaEtaria;
+    @FXML private ComboBox<Integer> cbMesAniversario;
+    @FXML private Label lblTotalRegistros;
 
     private final ModeloService modeloService = new ModeloService();
+    private final ObservableList<Modelo> cacheModelos = FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        configurarColunas();
+        configurarFiltros();
+        atualizarTabela();
+    }
+
+    private void configurarColunas() {
         colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
         colTelefone.setCellValueFactory(new PropertyValueFactory<>("telefone"));
 
@@ -45,7 +62,9 @@ public class ModeloController implements Initializable {
             @Override
             protected void updateItem(String tel, boolean empty) {
                 super.updateItem(tel, empty);
-                setText(empty || tel == null ? null : ModeloFormController.formatarTelefone(ModeloFormController.somenteNumeros(tel)));
+                setText(empty || tel == null
+                        ? null
+                        : ModeloFormController.formatarTelefone(ModeloFormController.somenteNumeros(tel)));
             }
         });
 
@@ -54,16 +73,86 @@ public class ModeloController implements Initializable {
 
         colAcoes.setCellValueFactory(param -> new ReadOnlyObjectWrapper<>(null));
         configurarColunaAcoes();
+    }
 
-        atualizarTabela();
+    private void configurarFiltros() {
+        cbFaixaEtaria.setItems(FXCollections.observableArrayList(
+                "Todas as idades",
+                "Menor de 18 anos",
+                "18 a 29 anos",
+                "30 a 49 anos",
+                "50 anos ou mais"
+        ));
+        cbFaixaEtaria.setValue("Todas as idades");
+
+        ObservableList<Integer> meses = FXCollections.observableArrayList(0);
+        for (int m = 1; m <= 12; m++) {
+            meses.add(m);
+        }
+        cbMesAniversario.setItems(meses);
+        cbMesAniversario.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Integer mes) {
+                if (mes == null || mes == 0) {
+                    return "Todos os meses";
+                }
+                String nomeMes = Month.of(mes).getDisplayName(TextStyle.FULL, Locale.of("pt", "BR"));
+                return nomeMes.substring(0, 1).toUpperCase() + nomeMes.substring(1);
+            }
+
+            @Override
+            public Integer fromString(String texto) {
+                return 0;
+            }
+        });
+        cbMesAniversario.setValue(0);
+
+        txtBuscar.textProperty().addListener((obs, antigo, novo) -> aplicarFiltros());
+        cbFaixaEtaria.valueProperty().addListener((obs, antigo, novo) -> aplicarFiltros());
+        cbMesAniversario.valueProperty().addListener((obs, antigo, novo) -> aplicarFiltros());
     }
 
     private void atualizarTabela() {
         try {
-            tabelaModelos.setItems(FXCollections.observableArrayList(modeloService.listarTodos()));
+            cacheModelos.setAll(modeloService.listarTodos());
+            aplicarFiltros();
         } catch (SQLException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível carregar os modelos: " + e.getMessage());
+            AlertaUtil.exibirAlerta(
+                    Alert.AlertType.ERROR,
+                    "Erro no Banco de Dados",
+                    "Não foi possível carregar os modelos: " + e.getMessage()
+            );
         }
+    }
+
+    private void aplicarFiltros() {
+        List<Modelo> filtrados = modeloService.filtrar(
+                cacheModelos,
+                txtBuscar.getText(),
+                cbFaixaEtaria.getValue(),
+                cbMesAniversario.getValue()
+        );
+        tabelaModelos.setItems(FXCollections.observableArrayList(filtrados));
+        atualizarContador(filtrados.size());
+    }
+
+    private void atualizarContador(int total) {
+        if (lblTotalRegistros != null) {
+            lblTotalRegistros.setText(total == 1 ? "1 modelo encontrado" : total + " modelos encontrados");
+        }
+    }
+
+    @FXML
+    private void buscar() {
+        aplicarFiltros();
+    }
+
+    @FXML
+    private void limparFiltros() {
+        txtBuscar.clear();
+        cbFaixaEtaria.setValue("Todas as idades");
+        cbMesAniversario.setValue(0);
+        aplicarFiltros();
     }
 
     private void configurarColunaAcoes() {
@@ -132,6 +221,7 @@ public class ModeloController implements Initializable {
             }
 
             Stage stage = new Stage();
+            stage.initOwner(tabelaModelos.getScene().getWindow());
             stage.setScene(scene);
             stage.setTitle(modeloParaEditar == null ? "Cadastrar Novo Modelo" : "Editar Modelo");
             stage.initModality(Modality.APPLICATION_MODAL);
@@ -141,17 +231,6 @@ public class ModeloController implements Initializable {
             stage.show();
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de modelo.");
-        }
-    }
-
-    @FXML
-    private void buscar() {
-        try {
-            tabelaModelos.setItems(FXCollections.observableArrayList(
-                    modeloService.buscar(txtBuscar.getText())
-            ));
-        } catch (SQLException e) {
-            AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro na Busca", "Não foi possível buscar os modelos: " + e.getMessage());
         }
     }
 }
