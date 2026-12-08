@@ -1,11 +1,9 @@
 package org.githubio.desktop_beleza.service;
 
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
-import org.githubio.desktop_beleza.model.Disponibilidade;
-import org.githubio.desktop_beleza.model.Produto;
-import org.githubio.desktop_beleza.model.Turma;
-import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.*;
 import org.githubio.desktop_beleza.repository.DisponibilidadeRepository;
+import org.githubio.desktop_beleza.repository.InstrutorTurmaRepository;
 import org.githubio.desktop_beleza.repository.UnidadeRepository;
 
 import java.sql.SQLException;
@@ -17,10 +15,12 @@ public class DisponibilidadeService {
 
     private final DisponibilidadeRepository repository;
     private final UnidadeRepository unidadeRepository;
+    private final InstrutorTurmaRepository instrutorTurmaRepository;
 
     public DisponibilidadeService() {
         this.repository = new DisponibilidadeRepository();
         this.unidadeRepository = new UnidadeRepository();
+        this.instrutorTurmaRepository = new InstrutorTurmaRepository();
     }
 
     public List<Unidade> listarUnidadesAtivas() throws SQLException {
@@ -38,9 +38,26 @@ public class DisponibilidadeService {
         return repository.listarTurmasAtivas();
     }
 
+    public InstrutorTurma buscarVinculoInstrutorTurma(Instrutor instrutor, Turma turma) throws SQLException {
+        return instrutorTurmaRepository.buscarVinculoPeloInstrutorETurma(instrutor, turma);
+    }
+
+    public List<Turma> buscarTurmasDoInstrutor(Instrutor instrutor) throws SQLException {
+        if (instrutor == null || instrutor.getId_instrutor() <= 0) {
+            return List.of();
+        }
+        return instrutorTurmaRepository.buscarTurmasDoInstrutor(instrutor);
+    }
+
     public boolean disponibilizar(Disponibilidade disponibilidade, Turma turma)
             throws DadosInvalidosException, SQLException {
         validarDisponibilidade(disponibilidade, turma);
+
+        if (disponibilidade.getInstrutorTurma() == null || disponibilidade.getInstrutorTurma().getId_instrutor_turma() <= 0) {
+            throw new DadosInvalidosException(
+                    "O instrutor logado não possui vínculo de gerenciamento com a turma selecionada."
+            );
+        }
 
         int idUnidade = disponibilidade.getProdutoUnidade().getUnidade().getId();
         int idProduto = disponibilidade.getProdutoUnidade().getProduto().getId();
@@ -51,7 +68,7 @@ public class DisponibilidadeService {
             );
         }
 
-        return repository.disponibilizar(disponibilidade, turma.getId_turma());
+        return repository.disponibilizar(disponibilidade);
     }
 
     private void validarDisponibilidade(Disponibilidade disponibilidade, Turma turma)

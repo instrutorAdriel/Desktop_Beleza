@@ -5,12 +5,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
-import org.githubio.desktop_beleza.model.Disponibilidade;
-import org.githubio.desktop_beleza.model.Produto;
-import org.githubio.desktop_beleza.model.ProdutoUnidade;
-import org.githubio.desktop_beleza.model.Turma;
-import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.*;
 import org.githubio.desktop_beleza.service.DisponibilidadeService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
 
@@ -92,7 +89,16 @@ public class DisponibilizarProcedimentoFormController {
     private void carregarCombos() {
         try {
             cbUnidade.setItems(FXCollections.observableArrayList(disponibilidadeService.listarUnidadesAtivas()));
-            cbTurma.setItems(FXCollections.observableArrayList(disponibilidadeService.listarTurmasAtivas()));
+            List<Turma> turmasInstrutor = disponibilidadeService.buscarTurmasDoInstrutor(MainApplication.getInstrutor());
+            cbTurma.setItems(FXCollections.observableArrayList(turmasInstrutor));
+
+            if (turmasInstrutor.isEmpty()) {
+                cbTurma.setDisable(true);
+                cbTurma.setPromptText("Nenhuma turma vinculada ao instrutor");
+            } else {
+                cbTurma.setDisable(false);
+                cbTurma.setPromptText("Selecione a turma ativa...");
+            }
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(
                     Alert.AlertType.ERROR,
@@ -159,6 +165,7 @@ public class DisponibilizarProcedimentoFormController {
 
             Disponibilidade disponibilidade = new Disponibilidade();
             disponibilidade.setProdutoUnidade(new ProdutoUnidade(unidade, servico));
+            disponibilidade.setInstrutorTurma(disponibilidadeService.buscarVinculoInstrutorTurma(MainApplication.getInstrutor(), turma));
             disponibilidade.setData_disponibilidade(dpData.getValue());
             disponibilidade.setHora_inicio(inicio);
             disponibilidade.setHora_fim(fim);

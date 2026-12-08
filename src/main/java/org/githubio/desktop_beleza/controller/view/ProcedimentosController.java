@@ -227,6 +227,7 @@ public class ProcedimentosController implements Initializable {
             stage.showAndWait();
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Interface", "Não foi possível abrir o formulário de disponibilidade.");
+            System.err.println(e.getMessage());
         }
     }
 

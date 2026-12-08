@@ -55,7 +55,7 @@
             <TableColumn fx:id="colServico" prefWidth="240.0" text="Procedimento" />
             <TableColumn fx:id="colModelo" prefWidth="210.0" text="Modelo" />
             <TableColumn fx:id="colHorario" prefWidth="110.0" text="Horário" />
-            <TableColumn fx:id="colStatus" prefWidth="140.0" text="Status" />
+            <TableColumn fx:id="colSituacao" prefWidth="140.0" text="Status" />
          </columns>
          <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

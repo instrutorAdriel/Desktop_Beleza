@@ -89,9 +89,10 @@ public class DisponibilidadeRepository {
      *
      * @return true se criou um novo registro; false se somou vagas em um horário já existente.
      */
-    public boolean disponibilizar(Disponibilidade disponibilidade, int idTurma) throws SQLException {
+    public boolean disponibilizar(Disponibilidade disponibilidade) throws SQLException {
         int idUnidade = disponibilidade.getProdutoUnidade().getUnidade().getId();
         int idProduto = disponibilidade.getProdutoUnidade().getProduto().getId();
+        int idInstrutorTurma = disponibilidade.getInstrutorTurma().getId_instrutor_turma(); // ajuste para o getter do seu model InstrutorTurma
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
@@ -100,14 +101,14 @@ public class DisponibilidadeRepository {
                 boolean criada = inserirOuSomarVagas(
                         conn,
                         idProdutoUnidade,
-                        idTurma,
+                        idInstrutorTurma,
                         disponibilidade.getData_disponibilidade(),
                         disponibilidade.getHora_inicio(),
                         disponibilidade.getHora_fim(),
                         disponibilidade.getTotal_vagas()
                 );
                 conn.commit();
-                AgendamentoRepository.limparCacheCombos();;
+                AgendamentoRepository.limparCacheCombos();
                 return criada;
             } catch (SQLException e) {
                 conn.rollback();
@@ -132,23 +133,23 @@ public class DisponibilidadeRepository {
         throw new SQLException("O procedimento selecionado não está vinculado à unidade informada.");
     }
 
-    private boolean inserirOuSomarVagas(Connection conn, int idProdutoUnidade, int idTurma, LocalDate data,
+    private boolean inserirOuSomarVagas(Connection conn, int idProdutoUnidade, int idInstrutorTurma, LocalDate data,
                                         LocalTime inicio, LocalTime fim, int vagas) throws SQLException {
         String buscar = """
-                SELECT id_disponibilidade
-                FROM disponibilidade
-                WHERE data_disponibilidade = ?
-                  AND hora_inicio = ?
-                  AND id_produto_unidade = ?
-                  AND id_turma = ?
-                ORDER BY id_disponibilidade
-                LIMIT 1
-                """;
+            SELECT id_disponibilidade
+            FROM disponibilidade
+            WHERE data_disponibilidade = ?
+              AND hora_inicio = ?
+              AND id_produto_unidade = ?
+              AND id_instrutor_turma = ?
+            ORDER BY id_disponibilidade
+            LIMIT 1
+            """;
         try (PreparedStatement stmt = conn.prepareStatement(buscar)) {
             stmt.setDate(1, Date.valueOf(data));
             stmt.setTime(2, Time.valueOf(inicio));
             stmt.setInt(3, idProdutoUnidade);
-            stmt.setInt(4, idTurma);
+            stmt.setInt(4, idInstrutorTurma);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     int idDisponibilidade = rs.getInt(1);
@@ -165,17 +166,17 @@ public class DisponibilidadeRepository {
         }
 
         String inserir = """
-                INSERT INTO disponibilidade
-                    (total_vagas, hora_fim, data_disponibilidade, hora_inicio, id_produto_unidade, id_turma)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """;
+            INSERT INTO disponibilidade
+                (total_vagas, hora_fim, data_disponibilidade, hora_inicio, id_produto_unidade, id_instrutor_turma)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
         try (PreparedStatement stmt = conn.prepareStatement(inserir)) {
             stmt.setInt(1, vagas);
             stmt.setTime(2, Time.valueOf(fim));
             stmt.setDate(3, Date.valueOf(data));
             stmt.setTime(4, Time.valueOf(inicio));
             stmt.setInt(5, idProdutoUnidade);
-            stmt.setInt(6, idTurma);
+            stmt.setInt(6, idInstrutorTurma);
             stmt.executeUpdate();
         }
         return true;
