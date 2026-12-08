@@ -40,7 +40,7 @@ public class HistoricoController {
     private final AgendamentoService agendamentoService = new AgendamentoService();
 
     private final Unidade todasUnidades = new Unidade(0, "Todas as Unidades", null, "A");
-    private final Produto todosProcedimentos = new Produto(0, "Todos os Procedimentos", null);
+    private final Produto todosProcedimentos = new Produto(0, null, "Todos os Procedimentos", null);
 
     @FXML
     public void initialize() {

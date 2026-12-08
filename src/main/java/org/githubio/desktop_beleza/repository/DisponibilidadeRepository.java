@@ -41,7 +41,7 @@ public class DisponibilidadeRepository {
 
     public List<Produto> listarServicosPorUnidade(int idUnidade) throws SQLException {
         String sql = """
-                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
+                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo
                 FROM produto_unidade pu
                 INNER JOIN produto p ON p.id_produto = pu.id_produto
                 WHERE pu.id_unidade = ?
@@ -57,7 +57,8 @@ public class DisponibilidadeRepository {
                     servicos.add(new Produto(
                             rs.getInt("id_produto"),
                             rs.getString("nome_produto"),
-                            rs.getString("descricao")
+                            rs.getString("descricao"),
+                            rs.getString("imagem_anexo")
                     ));
                 }
             }

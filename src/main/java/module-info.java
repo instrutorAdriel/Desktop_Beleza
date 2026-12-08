@@ -12,6 +12,7 @@ module org.githubio.desktop_beleza {
     requires mysql.connector.j;
     requires jakarta.mail;
     requires jdk.compiler;
+    requires cloudinary.core;
 
     opens org.githubio.desktop_beleza to javafx.fxml;
     exports org.githubio.desktop_beleza;

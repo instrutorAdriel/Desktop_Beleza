@@ -14,7 +14,7 @@ import java.util.List;
 public class ProdutoRepository {
 
     public List<Produto> listarTodos() throws SQLException {
-        String sql = "SELECT id_produto, nome_produto, descricao FROM produto ORDER BY nome_produto";
+        String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto";
         List<Produto> lista = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -24,7 +24,8 @@ public class ProdutoRepository {
                 lista.add(new Produto(
                         rs.getInt("id_produto"),
                         rs.getString("nome_produto"),
-                        rs.getString("descricao")
+                        rs.getString("descricao"),
+                        rs.getString("imagem_anexo")
                 ));
             }
         }
@@ -33,7 +34,7 @@ public class ProdutoRepository {
 
     public List<Produto> listarPorUnidade(int idUnidade) throws SQLException {
         String sql = """
-                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
+                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo
                 FROM produto p
                 INNER JOIN produto_unidade pu ON pu.id_produto = p.id_produto
                 WHERE pu.id_unidade = ?
@@ -49,7 +50,8 @@ public class ProdutoRepository {
                     lista.add(new Produto(
                             rs.getInt("id_produto"),
                             rs.getString("nome_produto"),
-                            rs.getString("descricao")
+                            rs.getString("descricao"),
+                            rs.getString("imagem_anexo")
                     ));
                 }
             }
@@ -86,13 +88,14 @@ public class ProdutoRepository {
     }
 
     public void inserir(Produto produto) throws SQLException {
-        String sql = "INSERT INTO produto (nome_produto, descricao, imagem_anexo) VALUES (?, ?, NULL)";
+        String sql = "INSERT INTO produto (nome_produto, descricao, imagem_anexo) VALUES (?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, produto.getNome());
             stmt.setString(2, produto.getDescricao());
+            stmt.setString(3, produto.getImagemAnexo());
             stmt.executeUpdate();
 
             try (ResultSet rs = stmt.getGeneratedKeys()) {
@@ -105,12 +108,13 @@ public class ProdutoRepository {
     }
 
     public void atualizar(Produto produto) throws SQLException {
-        String sql = "UPDATE produto SET nome_produto = ?, descricao = ? WHERE id_produto = ?";
+        String sql = "UPDATE produto SET nome_produto = ?, descricao = ?, imagem_anexo = ? WHERE id_produto = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, produto.getNome());
             stmt.setString(2, produto.getDescricao());
-            stmt.setInt(3, produto.getId());
+            stmt.setString(3, produto.getImagemAnexo());
+            stmt.setInt(4, produto.getId());
             stmt.executeUpdate();
             AgendamentoRepository.limparCacheCombos();
         }

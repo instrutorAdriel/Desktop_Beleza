@@ -38,7 +38,7 @@ public class AgendamentoRepository {
             return cacheProdutos;
         }
         List<Produto> lista = new ArrayList<>();
-        String sql = "SELECT id_produto, nome_produto, descricao FROM produto ORDER BY nome_produto ASC";
+        String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto ASC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -46,7 +46,8 @@ public class AgendamentoRepository {
                 lista.add(new Produto(
                         rs.getInt("id_produto"),
                         rs.getString("nome_produto"),
-                        rs.getString("descricao")
+                        rs.getString("descricao"),
+                        rs.getString("imagem_anexo")
                 ));
             }
             cacheProdutos = lista;
@@ -57,7 +58,7 @@ public class AgendamentoRepository {
     public List<Produto> listarProdutosPorUnidade(String nomeUnidade) throws SQLException {
         List<Produto> lista = new ArrayList<>();
         String sql = """
-                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
+                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo
                 FROM produto_unidade pu
                 INNER JOIN produto p ON p.id_produto = pu.id_produto
                 INNER JOIN unidade u ON u.id_unidade = pu.id_unidade
@@ -73,7 +74,8 @@ public class AgendamentoRepository {
                     lista.add(new Produto(
                             rs.getInt("id_produto"),
                             rs.getString("nome_produto"),
-                            rs.getString("descricao")
+                            rs.getString("descricao"),
+                            rs.getString("imagem_anexo")
                     ));
                 }
             }
@@ -236,7 +238,7 @@ public class AgendamentoRepository {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Produto produto = new Produto(rs.getString("nome_servico"), null);
+                    Produto produto = new Produto(rs.getString("nome_servico"), null, null);
                     Modelo modelo = new Modelo(rs.getString("nome_modelo"), null, null, null);
                     SituacaoAgendamento situacao = SituacaoAgendamento.fromSituacao(rs.getString("situacao"));
                     lista.add(new Agendamento(
