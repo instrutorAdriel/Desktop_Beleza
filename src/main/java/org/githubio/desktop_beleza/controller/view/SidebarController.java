@@ -18,6 +18,7 @@ public class SidebarController {
     @FXML private Button btnTurmas;
     @FXML private Button btnModelos;
     @FXML private Button btnProcedimentos;
+    @FXML private Button btnDisponibilidades;
     @FXML private Button btnHistorico;
 
     private List<Button> botoesMenu;
@@ -33,6 +34,7 @@ public class SidebarController {
     @FXML public void navegarTurmas()        { trocar(Tela.TURMAS, btnTurmas); }
     @FXML public void navegarModelos()       { trocar(Tela.MODELOS, btnModelos); }
     @FXML public void navegarProcedimentos() { trocar(Tela.PROCEDIMENTOS, btnProcedimentos); }
+    @FXML public void navegarDisponibilidades() { trocar(Tela.DISPONIBILIDADES, btnDisponibilidades); }
     @FXML public void navegarHistorico()     { trocar(Tela.HISTORICO, btnHistorico); }
 
     private void trocar(Tela tela, Button botaoClicado) {

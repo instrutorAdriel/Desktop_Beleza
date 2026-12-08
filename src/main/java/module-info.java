@@ -26,4 +26,6 @@ module org.githubio.desktop_beleza {
     exports org.githubio.desktop_beleza.controller.forms;
     opens org.githubio.desktop_beleza.controller.view to javafx.fxml;
     exports org.githubio.desktop_beleza.controller.view;
+    opens org.githubio.desktop_beleza.model.dto to javafx.fxml;
+    exports org.githubio.desktop_beleza.model.dto;
 }

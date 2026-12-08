@@ -2,6 +2,7 @@ package org.githubio.desktop_beleza.service;
 
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.*;
+import org.githubio.desktop_beleza.model.dto.DisponibilidadeDetalhe;
 import org.githubio.desktop_beleza.repository.DisponibilidadeRepository;
 import org.githubio.desktop_beleza.repository.InstrutorTurmaRepository;
 import org.githubio.desktop_beleza.repository.UnidadeRepository;
@@ -111,5 +112,59 @@ public class DisponibilidadeService {
         if (disponibilidade.getTotal_vagas() <= 0) {
             throw new DadosInvalidosException("A quantidade de vagas deve ser de pelo menos 1.");
         }
+    }
+
+    public List<DisponibilidadeDetalhe> listarPorInstrutor(Instrutor instrutor, LocalDate data, Integer idUnidade)
+            throws SQLException {
+        if (instrutor == null || instrutor.getId_instrutor() <= 0) {
+            return List.of();
+        }
+        return repository.listarPorInstrutor(instrutor.getId_instrutor(), data, idUnidade);
+    }
+
+    public List<Agendamento> listarModelosInscritos(int idDisponibilidade) throws SQLException {
+        if (idDisponibilidade <= 0) {
+            return List.of();
+        }
+        return repository.listarModelosInscritos(idDisponibilidade);
+    }
+
+    public void atualizar(int idDisponibilidade, Disponibilidade disponibilidade, Turma turma)
+            throws DadosInvalidosException, SQLException {
+        if (idDisponibilidade <= 0) {
+            throw new DadosInvalidosException("Disponibilidade inválida para edição.");
+        }
+
+        validarDisponibilidade(disponibilidade, turma);
+
+        if (disponibilidade.getInstrutorTurma() == null || disponibilidade.getInstrutorTurma().getId_instrutor_turma() <= 0) {
+            throw new DadosInvalidosException("O instrutor logado não possui vínculo com a turma selecionada.");
+        }
+
+        int ocupadas = repository.contarAgendamentosAtivos(idDisponibilidade);
+        if (disponibilidade.getTotal_vagas() < ocupadas) {
+            throw new DadosInvalidosException(
+                    "Não é possível definir " + disponibilidade.getTotal_vagas()
+                            + " vaga(s), pois já existem " + ocupadas + " modelo(s) inscrito(s)."
+            );
+        }
+
+        repository.atualizar(idDisponibilidade, disponibilidade);
+    }
+
+    public void excluir(int idDisponibilidade) throws DadosInvalidosException, SQLException {
+        if (idDisponibilidade <= 0) {
+            throw new DadosInvalidosException("Disponibilidade inválida para exclusão.");
+        }
+
+        int totalVinculados = repository.contarAgendamentosVinculados(idDisponibilidade);
+        if (totalVinculados > 0) {
+            throw new DadosInvalidosException(
+                    "Esta disponibilidade possui " + totalVinculados
+                            + " agendamento(s) associado(s) e não pode ser excluída."
+            );
+        }
+
+        repository.excluir(idDisponibilidade);
     }
 }

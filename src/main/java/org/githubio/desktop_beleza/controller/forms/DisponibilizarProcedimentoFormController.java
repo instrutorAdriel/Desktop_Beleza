@@ -8,6 +8,7 @@ import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.*;
+import org.githubio.desktop_beleza.model.dto.DisponibilidadeDetalhe;
 import org.githubio.desktop_beleza.service.DisponibilidadeService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
 
@@ -29,6 +30,7 @@ public class DisponibilizarProcedimentoFormController {
     @FXML private Spinner<Integer> spMinutoFim;
 
     private final DisponibilidadeService disponibilidadeService = new DisponibilidadeService();
+    private DisponibilidadeDetalhe disponibilidadeEdicao;
 
     @FXML
     public void initialize() {
@@ -36,6 +38,34 @@ public class DisponibilizarProcedimentoFormController {
         configurarSpinners();
         configurarDependenciaUnidadeServico();
         carregarCombos();
+    }
+
+    public void setDisponibilidadeEdicao(DisponibilidadeDetalhe detalhe) {
+        if (detalhe == null) return;
+        this.disponibilidadeEdicao = detalhe;
+
+        cbUnidade.getItems().stream()
+                .filter(u -> u.getId() == detalhe.getIdUnidade())
+                .findFirst()
+                .ifPresent(u -> {
+                    cbUnidade.setValue(u);
+                    cbServico.getItems().stream()
+                            .filter(p -> p.getId() == detalhe.getIdProduto())
+                            .findFirst()
+                            .ifPresent(cbServico::setValue);
+                });
+
+        cbTurma.getItems().stream()
+                .filter(t -> t.getId_turma() == detalhe.getIdTurma())
+                .findFirst()
+                .ifPresent(cbTurma::setValue);
+
+        dpData.setValue(detalhe.getData());
+        spVagas.getValueFactory().setValue(detalhe.getTotalVagas());
+        spHoraInicio.getValueFactory().setValue(detalhe.getHoraInicio().getHour());
+        spMinutoInicio.getValueFactory().setValue(detalhe.getHoraInicio().getMinute());
+        spHoraFim.getValueFactory().setValue(detalhe.getHoraFim().getHour());
+        spMinutoFim.getValueFactory().setValue(detalhe.getHoraFim().getMinute());
     }
 
     public void selecionarUnidade(Unidade unidade) {
@@ -171,13 +201,16 @@ public class DisponibilizarProcedimentoFormController {
             disponibilidade.setHora_fim(fim);
             disponibilidade.setTotal_vagas(spVagas.getValue());
 
-            boolean criada = disponibilidadeService.disponibilizar(disponibilidade, turma);
-
-            String mensagem = criada
-                    ? "Procedimento disponibilizado na agenda da unidade com sucesso!"
-                    : "Já existia disponibilidade neste horário; as vagas foram somadas com sucesso!";
-
-            AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Disponibilidade Registrada", mensagem);
+            if (disponibilidadeEdicao == null) {
+                boolean criada = disponibilidadeService.disponibilizar(disponibilidade, turma);
+                String mensagem = criada
+                        ? "Procedimento disponibilizado na agenda da unidade com sucesso!"
+                        : "Já existia disponibilidade neste horário; as vagas foram somadas com sucesso!";
+                AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Disponibilidade Registrada", mensagem);
+            } else {
+                disponibilidadeService.atualizar(disponibilidadeEdicao.getIdDisponibilidade(), disponibilidade, turma);
+                AlertaUtil.exibirAlerta(Alert.AlertType.INFORMATION, "Disponibilidade Atualizada", "As informações da vaga foram atualizadas com sucesso!");
+            }
             fecharJanela();
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
