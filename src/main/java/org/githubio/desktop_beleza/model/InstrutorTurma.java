@@ -13,6 +13,12 @@ public class InstrutorTurma {
         this.turma = turma;
     }
 
+    public InstrutorTurma(Instrutor instrutor, Turma turma) {
+        this.id_instrutor_turma = 0;
+        this.instrutor = instrutor;
+        this.turma = turma;
+    }
+
     public int getId_instrutor_turma() {
         return id_instrutor_turma;
     }

@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -18,6 +19,7 @@ import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.enums.SituacaoAgendamento;
 import org.githubio.desktop_beleza.service.AgendamentoService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
 
@@ -41,7 +43,7 @@ public class AgendaController {
     @FXML private TableColumn<Agendamento, String> colServico;
     @FXML private TableColumn<Agendamento, String> colModelo;
     @FXML private TableColumn<Agendamento, String> colHorario;
-    @FXML private TableColumn<Agendamento, String> colStatus;
+    @FXML private TableColumn<Agendamento, SituacaoAgendamento> colSituacao;
     @FXML private TableColumn<Agendamento, Void> colAcao;
     @FXML private Label lblSemanaAtual;
     @FXML private Label lblPraticasDoMes;
@@ -61,7 +63,7 @@ public class AgendaController {
         colServico.setCellValueFactory(new PropertyValueFactory<>("produto"));
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
         colHorario.setCellValueFactory(new PropertyValueFactory<>("horaFormatada"));
-        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        colSituacao.setCellValueFactory(new PropertyValueFactory<>("situacao"));
 
         configurarStatus();
         configurarAcoes();
@@ -139,23 +141,20 @@ public class AgendaController {
     }
 
     private void configurarStatus() {
-        colStatus.setCellFactory(coluna -> new TableCell<>() {
-            private final MenuButton menu = new MenuButton("Status");
+        colSituacao.setCellFactory(coluna -> new TableCell<>() {
+            private final MenuButton menu = new MenuButton("Situacao");
 
             {
-                String[] statusPermitidos = {
-                        "Confirmado", "Realizado", "Cancelado", "Não Compareceu"
-                };
-                for (String status : statusPermitidos) {
-                    MenuItem item = new MenuItem(status);
+                for (SituacaoAgendamento status : SituacaoAgendamento.values()) {
+                    MenuItem item = new MenuItem(status.getSituacao());
                     item.setOnAction(e -> {
                         Agendamento agendamento = getTableRow().getItem();
                         if (agendamento == null) return;
 
                         try {
                             agendamentoService.atualizarStatus(agendamento.getId(), status);
-                            agendamento.setStatus(status);
-                            menu.setText(status);
+                            agendamento.setSituacao(status);
+                            menu.setText(status.getSituacao());
                             atualizarVisaoGeral();
                         } catch (DadosInvalidosException ex) {
                             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Status Inválido", ex.getMessage());
@@ -168,12 +167,12 @@ public class AgendaController {
             }
 
             @Override
-            protected void updateItem(String status, boolean empty) {
-                super.updateItem(status, empty);
-                if (empty || status == null || getTableRow().getItem() == null) {
+            protected void updateItem(SituacaoAgendamento situacao, boolean empty) {
+                super.updateItem(situacao, empty);
+                if (empty || situacao == null || getTableRow().getItem() == null) {
                     setGraphic(null);
                 } else {
-                    menu.setText(status);
+                    menu.setText(situacao.getSituacao());
                     setGraphic(menu);
                 }
             }
@@ -233,6 +232,8 @@ public class AgendaController {
             stage.setTitle("Editar Agendamento");
             stage.setResizable(false);
             stage.setScene(new Scene(root));
+            Image appIcon = new Image(MainApplication.class.getResource("images/icon.png").toString());
+            stage.getIcons().add(appIcon);
 
             stage.setOnHiding(e -> atualizarTabela());
             stage.show();

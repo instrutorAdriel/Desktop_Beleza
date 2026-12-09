@@ -5,6 +5,7 @@ import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Modelo;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.enums.SituacaoAgendamento;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -37,7 +38,7 @@ public class AgendamentoRepository {
             return cacheProdutos;
         }
         List<Produto> lista = new ArrayList<>();
-        String sql = "SELECT id_produto, nome_produto, descricao FROM produto ORDER BY nome_produto ASC";
+        String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto ASC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -45,7 +46,8 @@ public class AgendamentoRepository {
                 lista.add(new Produto(
                         rs.getInt("id_produto"),
                         rs.getString("nome_produto"),
-                        rs.getString("descricao")
+                        rs.getString("descricao"),
+                        rs.getString("imagem_anexo")
                 ));
             }
             cacheProdutos = lista;
@@ -56,7 +58,7 @@ public class AgendamentoRepository {
     public List<Produto> listarProdutosPorUnidade(String nomeUnidade) throws SQLException {
         List<Produto> lista = new ArrayList<>();
         String sql = """
-                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao
+                SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo
                 FROM produto_unidade pu
                 INNER JOIN produto p ON p.id_produto = pu.id_produto
                 INNER JOIN unidade u ON u.id_unidade = pu.id_unidade
@@ -72,7 +74,8 @@ public class AgendamentoRepository {
                     lista.add(new Produto(
                             rs.getInt("id_produto"),
                             rs.getString("nome_produto"),
-                            rs.getString("descricao")
+                            rs.getString("descricao"),
+                            rs.getString("imagem_anexo")
                     ));
                 }
             }
@@ -135,25 +138,27 @@ public class AgendamentoRepository {
                                      String nomeServico, String nomeUnidade, String emailInstrutor) throws SQLException {
         String inserirAgendamento = """
                 INSERT INTO agendamento
-                    (data_hora_agendamento, situacao, observacao, id_disponibilidade, id_modelo, id_usuario)
-                VALUES (?, 'Confirmado', NULL, ?, ?, ?)
+                    (data_hora_agendamento, situacao, observacao, id_disponibilidade, id_modelo)
+                VALUES (?, ?, NULL, ?, ?)
                 """;
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                int idUsuarioInstrutor = buscarIdUsuarioInstrutor(conn, emailInstrutor);
                 int idModelo = buscarIdModelo(conn, nomeModelo);
                 int idProduto = buscarIdProduto(conn, nomeServico);
                 int idUnidade = buscarIdUnidade(conn, nomeUnidade);
                 int idProdutoUnidade = buscarProdutoUnidade(conn, idUnidade, idProduto);
-                int idDisponibilidade = buscarOuCriarDisponibilidade(conn, data, horario, idProdutoUnidade);
+                int idInstrutorTurma = buscarIdInstrutorTurmaPorEmail(conn, emailInstrutor);
+                int idDisponibilidade = buscarOuCriarDisponibilidade(
+                        conn, data, horario, idProdutoUnidade, idInstrutorTurma
+                );
 
                 try (PreparedStatement stmt = conn.prepareStatement(inserirAgendamento)) {
                     stmt.setTimestamp(1, Timestamp.valueOf(LocalDateTime.of(data, horario)));
-                    stmt.setInt(2, idDisponibilidade);
-                    stmt.setInt(3, idModelo);
-                    stmt.setInt(4, idUsuarioInstrutor);
+                    stmt.setString(2, SituacaoAgendamento.CONFIRMADO.getSituacao());
+                    stmt.setInt(3, idDisponibilidade);
+                    stmt.setInt(4, idModelo);
                     stmt.executeUpdate();
                 }
 
@@ -185,12 +190,12 @@ public class AgendamentoRepository {
                        um.nome_usuario AS nome_modelo,
                        p.nome_produto  AS nome_servico
                 FROM agendamento a
-                INNER JOIN modelo m             ON m.id_modelo = a.id_modelo
-                INNER JOIN usuario um           ON um.id_usuario = m.id_usuario
-                INNER JOIN disponibilidade d    ON d.id_disponibilidade = a.id_disponibilidade
-                INNER JOIN produto_unidade pu   ON pu.id_produto_unidade = d.id_produto_unidade
-                INNER JOIN produto p            ON p.id_produto = pu.id_produto
-                INNER JOIN unidade un           ON un.id_unidade = pu.id_unidade
+                INNER JOIN modelo m ON m.id_modelo = a.id_modelo
+                INNER JOIN usuario um ON um.id_usuario = m.id_usuario
+                INNER JOIN disponibilidade d ON d.id_disponibilidade = a.id_disponibilidade
+                INNER JOIN produto_unidade pu ON pu.id_produto_unidade = d.id_produto_unidade
+                INNER JOIN produto p ON p.id_produto = pu.id_produto
+                INNER JOIN unidade un ON un.id_unidade = pu.id_unidade
                 WHERE 1 = 1
                 """);
 
@@ -233,13 +238,14 @@ public class AgendamentoRepository {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Produto produto = new Produto(rs.getString("nome_servico"), null);
+                    Produto produto = new Produto(rs.getString("nome_servico"), null, null);
                     Modelo modelo = new Modelo(rs.getString("nome_modelo"), null, null, null);
+                    SituacaoAgendamento situacao = SituacaoAgendamento.fromSituacao(rs.getString("situacao"));
                     lista.add(new Agendamento(
                             rs.getInt("id_agendamento"),
                             rs.getDate("data_agendamento").toLocalDate(),
                             rs.getTime("horario_agendamento").toLocalTime(),
-                            rs.getString("situacao"),
+                            situacao,
                             modelo,
                             produto
                     ));
@@ -251,7 +257,7 @@ public class AgendamentoRepository {
 
     public void editarAgendamento(Agendamento agendamento) throws SQLException {
         String buscarContexto = """
-                SELECT pu.id_unidade
+                SELECT pu.id_unidade, d.id_instrutor_turma
                 FROM agendamento a
                 INNER JOIN disponibilidade d ON d.id_disponibilidade = a.id_disponibilidade
                 INNER JOIN produto_unidade pu ON pu.id_produto_unidade = d.id_produto_unidade
@@ -267,6 +273,7 @@ public class AgendamentoRepository {
             conn.setAutoCommit(false);
             try {
                 int idUnidade;
+                int idInstrutorTurma;
                 try (PreparedStatement stmtContexto = conn.prepareStatement(buscarContexto)) {
                     stmtContexto.setInt(1, agendamento.getId());
                     try (ResultSet rs = stmtContexto.executeQuery()) {
@@ -274,6 +281,7 @@ public class AgendamentoRepository {
                             throw new SQLException("Agendamento não encontrado.");
                         }
                         idUnidade = rs.getInt("id_unidade");
+                        idInstrutorTurma = rs.getInt("id_instrutor_turma");
                     }
                 }
 
@@ -282,7 +290,7 @@ public class AgendamentoRepository {
                 int idProdutoUnidade = buscarProdutoUnidade(conn, idUnidade, idProduto);
                 LocalDateTime dataHora = agendamento.getData_hora_agendamento();
                 int idDisponibilidade = buscarOuCriarDisponibilidade(
-                        conn, dataHora.toLocalDate(), dataHora.toLocalTime(), idProdutoUnidade
+                        conn, dataHora.toLocalDate(), dataHora.toLocalTime(), idProdutoUnidade, idInstrutorTurma
                 );
 
                 try (PreparedStatement stmt = conn.prepareStatement(atualizar)) {
@@ -303,11 +311,11 @@ public class AgendamentoRepository {
         }
     }
 
-    public void atualizarStatus(int idAgendamento, String novoStatus) throws SQLException {
+    public void atualizarStatus(int idAgendamento, SituacaoAgendamento novaSituacao) throws SQLException {
         String sql = "UPDATE agendamento SET situacao = ? WHERE id_agendamento = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, novoStatus);
+            stmt.setString(1, novaSituacao.getSituacao());
             stmt.setInt(2, idAgendamento);
             stmt.executeUpdate();
         }
@@ -326,9 +334,11 @@ public class AgendamentoRepository {
         String sql = """
                 SELECT COUNT(*)
                 FROM agendamento a
-                INNER JOIN instrutor i ON i.id_instrutor = a.id_instrutor
-                INNER JOIN usuario ui ON ui.id_usuario = i.id_usuario
-                WHERE ui.email = ?
+                INNER JOIN disponibilidade d ON d.id_disponibilidade = a.id_disponibilidade
+                INNER JOIN instrutor_gerencia_turma igt ON igt.id_instrutor_turma = d.id_instrutor_turma
+                INNER JOIN instrutor i ON i.id_instrutor = igt.id_instrutor
+                INNER JOIN usuario u_inst ON u_inst.id_usuario = i.id_usuario
+                WHERE u_inst.email = ?
                   AND a.data_hora_agendamento >= ?
                   AND a.data_hora_agendamento < ?
                 """;
@@ -349,10 +359,12 @@ public class AgendamentoRepository {
                 INNER JOIN (
                     SELECT a.id_disponibilidade, COUNT(*) AS ocupadas
                     FROM agendamento a
-                    INNER JOIN instrutor i ON a.id_instrutor = i.id_usuario
-                    INNER JOIN usuario ui ON ui.id_usuario = i.id_usuario
-                    WHERE ui.email = ?
-                      AND a.situacao NOT IN ('Cancelado', 'Não Compareceu')
+                    INNER JOIN disponibilidade d ON d.id_disponibilidade = a.id_disponibilidade
+                    INNER JOIN instrutor_gerencia_turma igt ON igt.id_instrutor_turma = d.id_instrutor_turma
+                    INNER JOIN instrutor i ON i.id_instrutor = igt.id_instrutor
+                    INNER JOIN usuario u_inst ON u_inst.id_usuario = i.id_usuario
+                    WHERE u_inst.email = ?
+                      AND a.situacao NOT IN (?, ?)
                       AND a.data_hora_agendamento >= ?
                       AND a.data_hora_agendamento < ?
                     GROUP BY a.id_disponibilidade
@@ -363,8 +375,10 @@ public class AgendamentoRepository {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, emailInstrutor);
-            stmt.setTimestamp(2, Timestamp.valueOf(inicio.atStartOfDay()));
-            stmt.setTimestamp(3, Timestamp.valueOf(inicio.plusMonths(1).atStartOfDay()));
+            stmt.setString(2, SituacaoAgendamento.CANCELADO.getSituacao());
+            stmt.setString(3, SituacaoAgendamento.NAO_COMPARECEU.getSituacao());
+            stmt.setTimestamp(4, Timestamp.valueOf(inicio.atStartOfDay()));
+            stmt.setTimestamp(5, Timestamp.valueOf(inicio.plusMonths(1).atStartOfDay()));
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     int total = rs.getInt("total_vagas");
@@ -381,8 +395,9 @@ public class AgendamentoRepository {
                 SELECT COUNT(DISTINCT t.id_turma)
                 FROM turma t
                 INNER JOIN instrutor_gerencia_turma igt ON igt.id_turma = t.id_turma
-                INNER JOIN usuario u ON u.id_usuario = igt.id_usuario
-                WHERE u.email = ?
+                INNER JOIN instrutor i ON i.id_instrutor = igt.id_instrutor
+                INNER JOIN usuario u_inst ON u_inst.id_usuario = i.id_usuario
+                WHERE u_inst.email = ?
                   AND t.situacao = 'A'
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
@@ -406,21 +421,25 @@ public class AgendamentoRepository {
         }
     }
 
-    private int buscarIdUsuarioInstrutor(Connection conn, String email) throws SQLException {
+    private int buscarIdInstrutorTurmaPorEmail(Connection conn, String email) throws SQLException {
         String sql = """
-                SELECT u.id_usuario
-                FROM usuario u
-                INNER JOIN instrutor i ON i.id_usuario = u.id_usuario
+                SELECT igt.id_instrutor_turma
+                FROM instrutor_gerencia_turma igt
+                INNER JOIN instrutor i ON i.id_instrutor = igt.id_instrutor
+                INNER JOIN usuario u ON u.id_usuario = i.id_usuario
+                INNER JOIN turma t ON t.id_turma = igt.id_turma
                 WHERE u.email = ?
+                  AND t.situacao = 'A'
+                ORDER BY igt.id_instrutor_turma
                 LIMIT 1
                 """;
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, email);
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) return rs.getInt("id_usuario");
+                if (rs.next()) return rs.getInt("id_instrutor_turma");
             }
         }
-        throw new SQLException("Instrutor logado não encontrado no banco.");
+        throw new SQLException("O instrutor logado não possui nenhuma turma ativa vinculada.");
     }
 
     private int buscarIdModelo(Connection conn, String nomeModelo) throws SQLException {
@@ -482,7 +501,7 @@ public class AgendamentoRepository {
     }
 
     private int buscarOuCriarDisponibilidade(Connection conn, LocalDate data, LocalTime horario,
-                                             int idProdutoUnidade) throws SQLException {
+                                             int idProdutoUnidade, int idInstrutorTurma) throws SQLException {
         String buscar = """
                 SELECT id_disponibilidade
                 FROM disponibilidade
@@ -503,14 +522,15 @@ public class AgendamentoRepository {
 
         String inserir = """
                 INSERT INTO disponibilidade
-                    (total_vagas, hora_fim, data_disponibilidade, hora_inicio, id_produto_unidade)
-                VALUES (1, ?, ?, ?, ?)
+                    (total_vagas, hora_fim, data_disponibilidade, hora_inicio, id_produto_unidade, id_instrutor_turma)
+                VALUES (1, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement stmt = conn.prepareStatement(inserir, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setTime(1, Time.valueOf(horario.plusHours(1)));
             stmt.setDate(2, Date.valueOf(data));
             stmt.setTime(3, Time.valueOf(horario));
             stmt.setInt(4, idProdutoUnidade);
+            stmt.setInt(5, idInstrutorTurma);
             stmt.executeUpdate();
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) return rs.getInt(1);

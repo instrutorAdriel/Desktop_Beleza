@@ -5,19 +5,15 @@ import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Modelo;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.enums.SituacaoAgendamento;
 import org.githubio.desktop_beleza.repository.AgendamentoRepository;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Set;
 
 public class AgendamentoService {
-
-    private static final Set<String> STATUS_PERMITIDOS = Set.of(
-            "Confirmado", "Realizado", "Cancelado", "Não Compareceu"
-    );
 
     private final AgendamentoRepository repository;
 
@@ -102,15 +98,15 @@ public class AgendamentoService {
         }
     }
 
-    public void atualizarStatus(int idAgendamento, String novoStatus) throws DadosInvalidosException, SQLException {
+    public void atualizarStatus(int idAgendamento, SituacaoAgendamento novaSituacao) throws DadosInvalidosException, SQLException {
         if (idAgendamento <= 0) {
             throw new DadosInvalidosException("Agendamento inválido.");
         }
-        if (novoStatus == null || !STATUS_PERMITIDOS.contains(novoStatus)) {
+        if (novaSituacao == null) {
             throw new DadosInvalidosException("Status inválido selecionado.");
         }
 
-        repository.atualizarStatus(idAgendamento, novoStatus);
+        repository.atualizarStatus(idAgendamento, novaSituacao);
     }
 
     public void excluirAgendamento(int idAgendamento) throws DadosInvalidosException, SQLException {

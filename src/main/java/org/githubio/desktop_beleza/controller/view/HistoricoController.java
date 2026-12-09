@@ -12,6 +12,7 @@ import javafx.util.StringConverter;
 import org.githubio.desktop_beleza.model.Agendamento;
 import org.githubio.desktop_beleza.model.Produto;
 import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.enums.SituacaoAgendamento;
 import org.githubio.desktop_beleza.service.AgendamentoService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
 
@@ -34,12 +35,12 @@ public class HistoricoController {
     @FXML private TableColumn<Agendamento, String> colServico;
     @FXML private TableColumn<Agendamento, String> colModelo;
     @FXML private TableColumn<Agendamento, String> colHorario;
-    @FXML private TableColumn<Agendamento, String> colStatus;
+    @FXML private TableColumn<Agendamento, SituacaoAgendamento> colSituacao;
 
     private final AgendamentoService agendamentoService = new AgendamentoService();
 
     private final Unidade todasUnidades = new Unidade(0, "Todas as Unidades", null, "A");
-    private final Produto todosProcedimentos = new Produto(0, "Todos os Procedimentos", null);
+    private final Produto todosProcedimentos = new Produto(0, null, "Todos os Procedimentos", null);
 
     @FXML
     public void initialize() {
@@ -126,7 +127,7 @@ public class HistoricoController {
         colServico.setCellValueFactory(new PropertyValueFactory<>("produto"));
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
         colHorario.setCellValueFactory(new PropertyValueFactory<>("horaFormatada"));
-        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        colSituacao.setCellValueFactory(new PropertyValueFactory<>("situacao"));
     }
 
     @FXML

@@ -1,5 +1,7 @@
 package org.githubio.desktop_beleza.model;
 
+import org.githubio.desktop_beleza.model.enums.SituacaoAgendamento;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -12,20 +14,20 @@ public class Agendamento {
     private LocalDateTime data_hora_agendamento;
     private Produto produto;
     private Modelo modelo;
-    private String status;
+    private SituacaoAgendamento situacao;
 
-    public Agendamento(int id, LocalDateTime data_hora_agendamento, String status, Modelo modelo, Produto produto) {
+    public Agendamento(int id, LocalDateTime data_hora_agendamento, SituacaoAgendamento situacao, Modelo modelo, Produto produto) {
         this.id = id;
         this.data_hora_agendamento = data_hora_agendamento;
-        this.status = status;
+        this.situacao = situacao;
         this.modelo = modelo;
         this.produto = produto;
     }
 
-    public Agendamento(int id, LocalDate data_agendamento, LocalTime hora_agendamento, String status, Modelo modelo, Produto produto) {
+    public Agendamento(int id, LocalDate data_agendamento, LocalTime hora_agendamento, SituacaoAgendamento situacao, Modelo modelo, Produto produto) {
         this.id = id;
         this.data_hora_agendamento = LocalDateTime.of(data_agendamento, hora_agendamento);
-        this.status = status;
+        this.situacao = situacao;
         this.modelo = modelo;
         this.produto = produto;
     }
@@ -62,6 +64,6 @@ public class Agendamento {
     public Modelo getModelo() { return modelo; }
     public void setModelo(Modelo modelo) { this.modelo = modelo; }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public SituacaoAgendamento getSituacao() { return situacao; }
+    public void setSituacao(SituacaoAgendamento situacao) { this.situacao = situacao; }
 }

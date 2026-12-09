@@ -5,10 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="230.0" spacing="10.0" styleClass="sidebar"
-      xmlns="http://javafx.com/javafx/17.0.12"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.githubio.desktop_beleza.controller.view.SidebarController">
+<VBox prefWidth="230.0" spacing="10.0" styleClass="sidebar" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.SidebarController">
 
    <VBox spacing="10.0">
       <padding>
@@ -22,12 +19,13 @@
             </VBox.margin>
          </Label>
 
-         <Button fx:id="btnDashboard" maxWidth="Infinity" onAction="#navegarDashboard" text="Dashboard" />
-         <Button fx:id="btnUnidades" maxWidth="Infinity" onAction="#navegarUnidades" text="Unidades" />
-         <Button fx:id="btnTurmas" maxWidth="Infinity" onAction="#navegarTurmas" text="Turmas" />
-         <Button fx:id="btnModelos" maxWidth="Infinity" onAction="#navegarModelos" text="Modelos" />
-         <Button fx:id="btnProcedimentos" maxWidth="Infinity" onAction="#navegarProcedimentos" text="Procedimentos" />
-         <Button fx:id="btnHistorico" maxWidth="Infinity" onAction="#navegarHistorico" text="Histórico" />
+         <Button fx:id="btnDashboard" maxWidth="1.7976931348623157E308" onAction="#navegarDashboard" text="Dashboard" />
+         <Button fx:id="btnUnidades" maxWidth="1.7976931348623157E308" onAction="#navegarUnidades" text="Unidades" />
+         <Button fx:id="btnTurmas" maxWidth="1.7976931348623157E308" onAction="#navegarTurmas" text="Turmas" />
+         <Button fx:id="btnModelos" maxWidth="1.7976931348623157E308" onAction="#navegarModelos" text="Modelos" />
+         <Button fx:id="btnProcedimentos" maxWidth="1.7976931348623157E308" onAction="#navegarProcedimentos" text="Procedimentos" />
+         <Button fx:id="btnDisponibilidades" maxWidth="1.7976931348623157E308" onAction="#navegarDisponibilidades" text="Disponibilidades" />
+         <Button fx:id="btnHistorico" maxWidth="1.7976931348623157E308" onAction="#navegarHistorico" text="Histórico" />
       </children>
    </VBox>
 
@@ -38,7 +36,7 @@
          <Insets left="15.0" right="15.0" />
       </padding>
       <children>
-         <Button maxWidth="Infinity" onAction="#logout" styleClass="danger-senac" text="Sair do Sistema" />
+         <Button maxWidth="1.7976931348623157E308" onAction="#logout" styleClass="danger-senac" text="Sair do Sistema" />
       </children>
    </VBox>
 </VBox>

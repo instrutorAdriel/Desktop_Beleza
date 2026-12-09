@@ -1,11 +1,10 @@
 package org.githubio.desktop_beleza.service;
 
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
-import org.githubio.desktop_beleza.model.Disponibilidade;
-import org.githubio.desktop_beleza.model.Produto;
-import org.githubio.desktop_beleza.model.Turma;
-import org.githubio.desktop_beleza.model.Unidade;
+import org.githubio.desktop_beleza.model.*;
+import org.githubio.desktop_beleza.model.dto.DisponibilidadeDetalhe;
 import org.githubio.desktop_beleza.repository.DisponibilidadeRepository;
+import org.githubio.desktop_beleza.repository.InstrutorTurmaRepository;
 import org.githubio.desktop_beleza.repository.UnidadeRepository;
 
 import java.sql.SQLException;
@@ -17,10 +16,12 @@ public class DisponibilidadeService {
 
     private final DisponibilidadeRepository repository;
     private final UnidadeRepository unidadeRepository;
+    private final InstrutorTurmaRepository instrutorTurmaRepository;
 
     public DisponibilidadeService() {
         this.repository = new DisponibilidadeRepository();
         this.unidadeRepository = new UnidadeRepository();
+        this.instrutorTurmaRepository = new InstrutorTurmaRepository();
     }
 
     public List<Unidade> listarUnidadesAtivas() throws SQLException {
@@ -38,9 +39,26 @@ public class DisponibilidadeService {
         return repository.listarTurmasAtivas();
     }
 
+    public InstrutorTurma buscarVinculoInstrutorTurma(Instrutor instrutor, Turma turma) throws SQLException {
+        return instrutorTurmaRepository.buscarVinculoPeloInstrutorETurma(instrutor, turma);
+    }
+
+    public List<Turma> buscarTurmasDoInstrutor(Instrutor instrutor) throws SQLException {
+        if (instrutor == null || instrutor.getId_instrutor() <= 0) {
+            return List.of();
+        }
+        return instrutorTurmaRepository.buscarTurmasDoInstrutor(instrutor);
+    }
+
     public boolean disponibilizar(Disponibilidade disponibilidade, Turma turma)
             throws DadosInvalidosException, SQLException {
         validarDisponibilidade(disponibilidade, turma);
+
+        if (disponibilidade.getInstrutorTurma() == null || disponibilidade.getInstrutorTurma().getId_instrutor_turma() <= 0) {
+            throw new DadosInvalidosException(
+                    "O instrutor logado não possui vínculo de gerenciamento com a turma selecionada."
+            );
+        }
 
         int idUnidade = disponibilidade.getProdutoUnidade().getUnidade().getId();
         int idProduto = disponibilidade.getProdutoUnidade().getProduto().getId();
@@ -51,7 +69,7 @@ public class DisponibilidadeService {
             );
         }
 
-        return repository.disponibilizar(disponibilidade, turma.getId_turma());
+        return repository.disponibilizar(disponibilidade);
     }
 
     private void validarDisponibilidade(Disponibilidade disponibilidade, Turma turma)
@@ -94,5 +112,59 @@ public class DisponibilidadeService {
         if (disponibilidade.getTotal_vagas() <= 0) {
             throw new DadosInvalidosException("A quantidade de vagas deve ser de pelo menos 1.");
         }
+    }
+
+    public List<DisponibilidadeDetalhe> listarPorInstrutor(Instrutor instrutor, LocalDate data, Integer idUnidade)
+            throws SQLException {
+        if (instrutor == null || instrutor.getId_instrutor() <= 0) {
+            return List.of();
+        }
+        return repository.listarPorInstrutor(instrutor.getId_instrutor(), data, idUnidade);
+    }
+
+    public List<Agendamento> listarModelosInscritos(int idDisponibilidade) throws SQLException {
+        if (idDisponibilidade <= 0) {
+            return List.of();
+        }
+        return repository.listarModelosInscritos(idDisponibilidade);
+    }
+
+    public void atualizar(int idDisponibilidade, Disponibilidade disponibilidade, Turma turma)
+            throws DadosInvalidosException, SQLException {
+        if (idDisponibilidade <= 0) {
+            throw new DadosInvalidosException("Disponibilidade inválida para edição.");
+        }
+
+        validarDisponibilidade(disponibilidade, turma);
+
+        if (disponibilidade.getInstrutorTurma() == null || disponibilidade.getInstrutorTurma().getId_instrutor_turma() <= 0) {
+            throw new DadosInvalidosException("O instrutor logado não possui vínculo com a turma selecionada.");
+        }
+
+        int ocupadas = repository.contarAgendamentosAtivos(idDisponibilidade);
+        if (disponibilidade.getTotal_vagas() < ocupadas) {
+            throw new DadosInvalidosException(
+                    "Não é possível definir " + disponibilidade.getTotal_vagas()
+                            + " vaga(s), pois já existem " + ocupadas + " modelo(s) inscrito(s)."
+            );
+        }
+
+        repository.atualizar(idDisponibilidade, disponibilidade);
+    }
+
+    public void excluir(int idDisponibilidade) throws DadosInvalidosException, SQLException {
+        if (idDisponibilidade <= 0) {
+            throw new DadosInvalidosException("Disponibilidade inválida para exclusão.");
+        }
+
+        int totalVinculados = repository.contarAgendamentosVinculados(idDisponibilidade);
+        if (totalVinculados > 0) {
+            throw new DadosInvalidosException(
+                    "Esta disponibilidade possui " + totalVinculados
+                            + " agendamento(s) associado(s) e não pode ser excluída."
+            );
+        }
+
+        repository.excluir(idDisponibilidade);
     }
 }
