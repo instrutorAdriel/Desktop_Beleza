@@ -25,7 +25,7 @@ public class SidebarController {
 
     @FXML
     public void initialize() {
-        botoesMenu = List.of(btnDashboard, btnUnidades, btnTurmas, btnModelos, btnProcedimentos, btnHistorico);
+        botoesMenu = List.of(btnDashboard, btnUnidades, btnTurmas, btnModelos, btnProcedimentos, btnDisponibilidades, btnHistorico);
         marcarAtivo(btnDashboard);
     }
 
