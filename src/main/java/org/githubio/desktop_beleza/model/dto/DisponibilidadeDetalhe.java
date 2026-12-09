@@ -47,8 +47,16 @@ public class DisponibilidadeDetalhe {
         return horaInicio.format(FORMATO_HORA) + " - " + horaFim.format(FORMATO_HORA);
     }
 
+    public int getVagasRestantes() {
+        return totalVagas;
+    }
+
+    public int getCapacidadeTotal() {
+        return totalVagas + vagasOcupadas;
+    }
+
     public String getVagasFormatadas() {
-        return vagasOcupadas + " / " + totalVagas;
+        return vagasOcupadas + " / " + getCapacidadeTotal();
     }
 
     public int getIdDisponibilidade() { return idDisponibilidade; }

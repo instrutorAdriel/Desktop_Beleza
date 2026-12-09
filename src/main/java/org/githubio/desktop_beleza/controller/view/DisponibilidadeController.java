@@ -190,7 +190,7 @@ public class DisponibilidadeController {
 
         lblDetalheProcedimento.setText(detalhe.getNomeProcedimento() + " (" + detalhe.getDataFormatada() + ")");
         lblDetalheTurma.setText("Turma: " + detalhe.getNomeTurma() + " • " + detalhe.getNomeUnidade());
-        lblDetalheVagas.setText("Ocupação: " + detalhe.getVagasOcupadas() + " de " + detalhe.getTotalVagas() + " vaga(s)");
+        lblDetalheVagas.setText("Ocupação: " + detalhe.getVagasOcupadas() + " de " + detalhe.getCapacidadeTotal() + " vaga(s) (" + detalhe.getVagasRestantes() + " livres)");
 
         try {
             tabelaInscritos.setItems(FXCollections.observableArrayList(
