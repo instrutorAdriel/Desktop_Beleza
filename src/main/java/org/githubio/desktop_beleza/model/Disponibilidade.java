@@ -8,6 +8,7 @@ public class Disponibilidade {
     private int id_disponibilidade;
     private int total_vagas;
     private ProdutoUnidade produtoUnidade;
+    private InstrutorTurma instrutorTurma;
     private LocalTime hora_inicio;
     private LocalTime hora_fim;
     private LocalDate data_disponibilidade;
@@ -17,10 +18,11 @@ public class Disponibilidade {
 
     public Disponibilidade() {}
 
-    public Disponibilidade(int id_disponibilidade, int total_vagas, ProdutoUnidade produtoUnidade, LocalTime hora_inicio, LocalTime hora_fim, LocalDate data_disponibilidade) {
+    public Disponibilidade(int id_disponibilidade, int total_vagas, ProdutoUnidade produtoUnidade, InstrutorTurma instrutorTurma, LocalTime hora_inicio, LocalTime hora_fim, LocalDate data_disponibilidade) {
         this.id_disponibilidade = id_disponibilidade;
         this.total_vagas = total_vagas;
         this.produtoUnidade = produtoUnidade;
+        this.instrutorTurma = instrutorTurma;
         this.hora_inicio = hora_inicio;
         this.hora_fim = hora_fim;
         this.data_disponibilidade = data_disponibilidade;
@@ -52,6 +54,14 @@ public class Disponibilidade {
 
     public void setProdutoUnidade(ProdutoUnidade produtoUnidade) {
         this.produtoUnidade = produtoUnidade;
+    }
+
+    public InstrutorTurma getInstrutorTurma() {
+        return instrutorTurma;
+    }
+
+    public void setInstrutorTurma(InstrutorTurma instrutorTurma) {
+        this.instrutorTurma = instrutorTurma;
     }
 
     public LocalTime getHora_inicio() {

@@ -14,6 +14,7 @@ import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.service.UsuarioService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
+import org.githubio.desktop_beleza.util.CampoUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -45,6 +46,9 @@ public class CadastroController {
 
     @FXML
     public void initialize() {
+        CampoUtil.bloquearEspacos(campoEmail, campoSenha, campoSenhaVisivel,
+                campoConfirmarSenha, campoConfirmarSenhaVisivel);
+
         campoSenhaVisivel.textProperty().bindBidirectional(campoSenha.textProperty());
         campoConfirmarSenhaVisivel.textProperty().bindBidirectional(campoConfirmarSenha.textProperty());
 
@@ -92,7 +96,7 @@ public class CadastroController {
         atualizarRegra(lblMaiuscula, senha.matches(".*[A-Z].*"), "Letra maiúscula");
         atualizarRegra(lblMinuscula, senha.matches(".*[a-z].*"), "Letra minúscula");
         atualizarRegra(lblNumero, senha.matches(".*[0-9].*"), "Número");
-        atualizarRegra(lblEspecial, senha.matches(".*[^a-zA-Z0-9].*"), "Caractere especial");
+        atualizarRegra(lblEspecial, senha.matches(".*[^a-zA-Z0-9\\s].*"), "Caractere especial");
     }
 
     private void atualizarRegra(Label label, boolean atendida, String texto) {
