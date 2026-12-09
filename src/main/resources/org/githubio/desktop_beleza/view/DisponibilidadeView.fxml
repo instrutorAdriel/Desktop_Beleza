@@ -21,7 +21,6 @@
                 <VBox spacing="2.0">
                     <children>
                         <Label styleClass="title-1" text="Vagas Disponibilizadas" />
-                        <Label styleClass="text-muted" text="Acompanhe os procedimentos ofertados, edite horários e visualize os modelos inscritos." />
                     </children>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
