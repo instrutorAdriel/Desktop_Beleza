@@ -1,3 +1,4 @@
+
 package org.githubio.desktop_beleza.controller.view;
 
 import javafx.fxml.FXML;
@@ -6,6 +7,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
@@ -45,6 +47,19 @@ public class CadastroController {
 
     @FXML
     public void initialize() {
+
+        // Permite somente letras, acentos e espaços no campo Nome
+        campoNome.setTextFormatter(new TextFormatter<>(change -> {
+
+            String texto = change.getControlNewText();
+
+            if (texto.matches("[\\p{L}\\p{M} ]*")) {
+                return change;
+            }
+
+            return null;
+        }));
+
         campoSenhaVisivel.textProperty().bindBidirectional(campoSenha.textProperty());
         campoConfirmarSenhaVisivel.textProperty().bindBidirectional(campoConfirmarSenha.textProperty());
 
@@ -54,6 +69,7 @@ public class CadastroController {
     @FXML
     protected void alternarVisibilidadeSenha() {
         senhaVisivel = !senhaVisivel;
+
         campoSenha.setVisible(!senhaVisivel);
         campoSenha.setManaged(!senhaVisivel);
         campoSenhaVisivel.setVisible(senhaVisivel);
@@ -62,12 +78,14 @@ public class CadastroController {
         String caminho = senhaVisivel
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
+
         imgOlhoSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
     }
 
     @FXML
     protected void alternarVisibilidadeConfirmarSenha() {
         confirmarSenhaVisivel = !confirmarSenhaVisivel;
+
         campoConfirmarSenha.setVisible(!confirmarSenhaVisivel);
         campoConfirmarSenha.setManaged(!confirmarSenhaVisivel);
         campoConfirmarSenhaVisivel.setVisible(confirmarSenhaVisivel);
@@ -76,6 +94,7 @@ public class CadastroController {
         String caminho = confirmarSenhaVisivel
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
+
         imgOlhoConfirmarSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
     }
 
@@ -115,11 +134,15 @@ public class CadastroController {
                     "Cadastro Realizado",
                     "Sua conta de instrutor foi cadastrada com sucesso!"
             );
+
             MainApplication.setRoot("LoginView");
+
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
+
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível concluir o cadastro: " + e.getMessage());
+
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Navegação", "Não foi possível retornar à tela de login.");
         }
