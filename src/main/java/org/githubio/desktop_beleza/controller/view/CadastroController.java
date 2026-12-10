@@ -60,13 +60,15 @@ public class CadastroController {
                 (obs, oldVal, newVal) -> atualizarValidacoesSenha(newVal)
         );
 
-        campoEmail.setTextFormatter(new TextFormatter<>(change -> {
+        campoEmail.setTextFormatter(new TextFormatter<String>(change -> {
+
             String texto = change.getControlNewText();
 
-            // Permite somente letras, números, ponto e @
-            if (!texto.matches("[a-zA-Z0-9.@]*")) {
+            // Permite somente letras, números, ponto, alguns caracteres e @
+            if (!texto.matches("[a-zA-Z0-9.@_!#$%&'*+/=?^`{|}~]*")) {
                 return null;
             }
+
 
             // Permite somente um @
             if (texto.chars().filter(c -> c == '@').count() > 1) {
