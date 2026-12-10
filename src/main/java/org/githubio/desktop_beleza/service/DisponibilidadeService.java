@@ -9,6 +9,7 @@ import org.githubio.desktop_beleza.repository.UnidadeRepository;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -74,6 +75,8 @@ public class DisponibilidadeService {
 
     private void validarDisponibilidade(Disponibilidade disponibilidade, Turma turma)
             throws DadosInvalidosException {
+        LocalDateTime agora = LocalDateTime.now();
+
         if (disponibilidade == null || disponibilidade.getProdutoUnidade() == null) {
             throw new DadosInvalidosException("Os dados da disponibilidade não foram informados.");
         }
@@ -96,7 +99,7 @@ public class DisponibilidadeService {
         if (data == null) {
             throw new DadosInvalidosException("Informe a data em que o serviço será disponibilizado.");
         }
-        if (data.isBefore(LocalDate.now())) {
+        if (data.isBefore(agora.toLocalDate())) {
             throw new DadosInvalidosException("A data da disponibilidade não pode ser anterior à data de hoje.");
         }
 
@@ -104,6 +107,9 @@ public class DisponibilidadeService {
         LocalTime fim = disponibilidade.getHora_fim();
         if (inicio == null || fim == null) {
             throw new DadosInvalidosException("Informe os horários de início e término.");
+        }
+        if (data.equals(agora.toLocalDate()) && !LocalDateTime.of(data, inicio).isAfter(agora)) {
+            throw new DadosInvalidosException("O horário de início deve ser posterior ao horário atual.");
         }
         if (!fim.isAfter(inicio)) {
             throw new DadosInvalidosException("O horário de término deve ser posterior ao horário de início.");
