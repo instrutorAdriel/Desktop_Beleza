@@ -20,6 +20,7 @@ import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.service.EmailService;
 import org.githubio.desktop_beleza.service.UsuarioService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
+import org.githubio.desktop_beleza.util.CampoUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -69,6 +70,9 @@ public class RecuperarSenhaController {
 
     @FXML
     public void initialize() {
+        CampoUtil.bloquearEspacos(txtEmail, campoNovaSenha, campoNovaSenhaVisivel,
+                campoConfirmarSenha, campoConfirmarSenhaVisivel);
+
         if (btnReenviarCodigo != null) {
             iniciarContadorReenvio();
         }
@@ -80,7 +84,7 @@ public class RecuperarSenhaController {
 
     @FXML
     public void onEnviarCodigo() {
-        String emailDigitado = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+        String emailDigitado = txtEmail.getText() != null ? txtEmail.getText().replaceAll("\\s+", "") : "";
 
         String emailValido;
         try {
@@ -283,7 +287,7 @@ public class RecuperarSenhaController {
         atualizarRegra(lblMaiuscula, senha.matches(".*[A-Z].*"), "Letra maiúscula");
         atualizarRegra(lblMinuscula, senha.matches(".*[a-z].*"), "Letra minúscula");
         atualizarRegra(lblNumero, senha.matches(".*[0-9].*"), "Número");
-        atualizarRegra(lblEspecial, senha.matches(".*[^a-zA-Z0-9].*"), "Caractere especial");
+        atualizarRegra(lblEspecial, senha.matches(".*[^a-zA-Z0-9\\s].*"), "Caractere especial");
     }
 
     private void atualizarRegra(Label label, boolean atendida, String texto) {

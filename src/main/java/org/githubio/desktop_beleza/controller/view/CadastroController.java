@@ -1,4 +1,3 @@
-
 package org.githubio.desktop_beleza.controller.view;
 
 import javafx.fxml.FXML;
@@ -16,6 +15,7 @@ import org.githubio.desktop_beleza.MainApplication;
 import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.service.UsuarioService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
+
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -73,7 +73,6 @@ public class CadastroController {
     @FXML
     protected void alternarVisibilidadeSenha() {
         senhaVisivel = !senhaVisivel;
-
         campoSenha.setVisible(!senhaVisivel);
         campoSenha.setManaged(!senhaVisivel);
         campoSenhaVisivel.setVisible(senhaVisivel);
@@ -82,14 +81,12 @@ public class CadastroController {
         String caminho = senhaVisivel
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
-
         imgOlhoSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
     }
 
     @FXML
     protected void alternarVisibilidadeConfirmarSenha() {
         confirmarSenhaVisivel = !confirmarSenhaVisivel;
-
         campoConfirmarSenha.setVisible(!confirmarSenhaVisivel);
         campoConfirmarSenha.setManaged(!confirmarSenhaVisivel);
         campoConfirmarSenhaVisivel.setVisible(confirmarSenhaVisivel);
@@ -98,7 +95,6 @@ public class CadastroController {
         String caminho = confirmarSenhaVisivel
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
-
         imgOlhoConfirmarSenha.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(caminho))));
     }
 
@@ -138,15 +134,11 @@ public class CadastroController {
                     "Cadastro Realizado",
                     "Sua conta de instrutor foi cadastrada com sucesso!"
             );
-
             MainApplication.setRoot("LoginView");
-
         } catch (DadosInvalidosException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.WARNING, "Dados Inválidos", e.getMessage());
-
         } catch (SQLException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro no Banco de Dados", "Não foi possível concluir o cadastro: " + e.getMessage());
-
         } catch (IOException e) {
             AlertaUtil.exibirAlerta(Alert.AlertType.ERROR, "Erro de Navegação", "Não foi possível retornar à tela de login.");
         }

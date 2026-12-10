@@ -35,6 +35,9 @@ public class UsuarioService {
         if (senha == null || senha.isEmpty()) {
             throw new DadosInvalidosException("O campo senha está em branco. Por favor, insira a sua senha.");
         }
+        if (contemEspaco(senha)) {
+            throw new DadosInvalidosException("A senha não pode conter espaços em branco.");
+        }
 
         Usuario usuario = usuarioRepository.buscarPorEmail(emailLimpo);
         if (usuario == null || usuario.getSenha() == null || !ENCODER.matches(senha, usuario.getSenha())) {
@@ -58,7 +61,7 @@ public class UsuarioService {
 
     public void cadastrarInstrutor(String nome, String email, String senha, String confirmarSenha)
             throws DadosInvalidosException, SQLException {
-        String nomeLimpo = nome != null ? nome.trim() : "";
+        String nomeLimpo = nome != null ? nome.trim().replaceAll("\\s+", " ") : "";
         if (nomeLimpo.isEmpty()) {
             throw new DadosInvalidosException("Informe o seu nome completo.");
         }
@@ -127,7 +130,7 @@ public class UsuarioService {
     }
 
     public String validarEmailInstitucional(String email) throws DadosInvalidosException {
-        String emailLimpo = email != null ? email.trim() : "";
+        String emailLimpo = email != null ? email.replaceAll("\\s+", "") : "";
         if (emailLimpo.isEmpty()) {
             throw new DadosInvalidosException("O campo e-mail está em branco. Por favor, insira o seu e-mail.");
         }
@@ -142,12 +145,19 @@ public class UsuarioService {
                 && senha.matches(".*[A-Z].*")
                 && senha.matches(".*[a-z].*")
                 && senha.matches(".*[0-9].*")
-                && senha.matches(".*[^a-zA-Z0-9].*");
+                && senha.matches(".*[^a-zA-Z0-9\\s].*");
+    }
+
+    private static boolean contemEspaco(String texto) {
+        return texto != null && texto.chars().anyMatch(Character::isWhitespace);
     }
 
     private void validarSenhaForte(String senha, String confirmarSenha) throws DadosInvalidosException {
         if (senha == null || senha.isBlank() || confirmarSenha == null || confirmarSenha.isBlank()) {
             throw new DadosInvalidosException("Preencha a senha e a confirmação de senha.");
+        }
+        if (contemEspaco(senha) || contemEspaco(confirmarSenha)) {
+            throw new DadosInvalidosException("A senha não pode conter espaços em branco.");
         }
         if (!isSenhaForte(senha)) {
             throw new DadosInvalidosException("A senha deve conter letra maiúscula, letra minúscula, número e caractere especial.");
