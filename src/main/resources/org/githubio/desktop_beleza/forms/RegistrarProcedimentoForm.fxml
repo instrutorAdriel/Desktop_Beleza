@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxWidth="460.0" minWidth="460.0" prefWidth="460.0" spacing="16.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.forms.ServicoFormController">
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+    <children>
+        <VBox spacing="4.0">
+            <children>
+                <Label fx:id="lblTitulo" styleClass="title-2" text="Novo Procedimento" />
+                <Label fx:id="lblSubtitulo" styleClass="text-muted" text="Preencha o nome, a descrição e anexe uma imagem ilustrativa." wrapText="true" />
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Nome do Serviço" />
+                <TextField fx:id="txtNome" maxWidth="1.7976931348623157E308" promptText="Ex: Corte Feminino, Limpeza de Pele..." />
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Descrição" />
+                <TextArea fx:id="txtDescricao" maxWidth="1.7976931348623157E308" prefRowCount="3" promptText="Descreva os detalhes do procedimento..." wrapText="true" />
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Imagem do Procedimento (opcional)" />
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <children>
+                        <StackPane prefHeight="76.0" prefWidth="76.0" styleClass="card">
+                            <children>
+                                <ImageView fx:id="imgPreview" fitHeight="72.0" fitWidth="72.0" pickOnBounds="true" preserveRatio="true" />
+                            </children>
+                        </StackPane>
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <Button mnemonicParsing="false" onAction="#onSelecionarImagemClick" styleClass="button-outlined" text="Selecionar Imagem" />
+                                        <Button fx:id="btnRemoverImagem" managed="false" mnemonicParsing="false" onAction="#onRemoverImagemClick" styleClass="button-outlined" text="Remover" visible="false" />
+                                    </children>
+                                </HBox>
+                                <Label fx:id="lblNomeArquivo" styleClass="text-muted" text="Nenhuma imagem selecionada (PNG, JPG ou WEBP até 5 MB)" wrapText="true" />
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <VBox.margin>
+                <Insets top="8.0" />
+            </VBox.margin>
+            <children>
+                <Button fx:id="btnCancelar" cancelButton="true" onAction="#onCancelarClick" styleClass="button-outlined" text="Cancelar" />
+                <Button fx:id="btnSalvar" defaultButton="true" onAction="#onSalvarClick" styleClass="accent" text="Salvar Procedimento" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

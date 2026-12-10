@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="650.0" prefWidth="900.0" spacing="18.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.githubio.desktop_beleza.controller.view.DisponibilidadeController">
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <children>
+                <VBox spacing="2.0">
+                    <children>
+                        <Label styleClass="title-1" text="Vagas Disponibilizadas" />
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#abrirNovaDisponibilidade" styleClass="accent" text="+ Nova Disponibilidade" />
+            </children>
+        </HBox>
+
+        <HBox alignment="BOTTOM_LEFT" spacing="12.0">
+            <children>
+                <VBox spacing="4.0">
+                    <children>
+                        <Label text="Data" />
+                        <DatePicker fx:id="dpData" prefWidth="165.0" promptText="dd/mm/aaaa" />
+                    </children>
+                </VBox>
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <children>
+                        <Label text="Unidade" />
+                        <ComboBox fx:id="cbUnidade" maxWidth="1.7976931348623157E308" promptText="Todas as Unidades" />
+                    </children>
+                </VBox>
+                <Button mnemonicParsing="false" onAction="#limparFiltros" styleClass="button-outlined" text="Limpar" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#filtrar" styleClass="accent" text="Buscar" />
+            </children>
+        </HBox>
+
+        <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+            <children>
+                <TableView fx:id="tabelaDisponibilidades" styleClass="striped" HBox.hgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colData" prefWidth="95.0" text="Data" />
+                        <TableColumn fx:id="colHorario" prefWidth="110.0" text="Horário" />
+                        <TableColumn fx:id="colProcedimento" prefWidth="165.0" text="Procedimento" />
+                        <TableColumn fx:id="colUnidade" prefWidth="135.0" text="Unidade" />
+                        <TableColumn fx:id="colVagas" prefWidth="75.0" text="Vagas" />
+                        <TableColumn fx:id="colAcoes" prefWidth="85.0" text="Ações" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <placeholder>
+                        <Label styleClass="text-muted" text="Nenhuma disponibilidade encontrada." />
+                    </placeholder>
+                </TableView>
+
+                <VBox maxWidth="310.0" minWidth="310.0" prefWidth="310.0" spacing="12.0" styleClass="card">
+                    <padding>
+                        <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+                    </padding>
+                    <children>
+                        <Label styleClass="title-3" text="Detalhes da Oferta" />
+                        <VBox spacing="4.0">
+                            <children>
+                                <Label fx:id="lblDetalheProcedimento" styleClass="text-bold" text="Selecione uma oferta na tabela" wrapText="true" />
+                                <Label fx:id="lblDetalheTurma" styleClass="text-muted" text="Turma: -" wrapText="true" />
+                                <Label fx:id="lblDetalheVagas" styleClass="text-muted" text="Ocupação: -" />
+                            </children>
+                        </VBox>
+
+                        <Label styleClass="title-4" text="Modelos Inscritos" />
+                        <TableView fx:id="tabelaInscritos" styleClass="striped" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colModeloNome" prefWidth="120.0" text="Modelo" />
+                                <TableColumn fx:id="colModeloTelefone" prefWidth="95.0" text="Telefone" />
+                                <TableColumn fx:id="colModeloSituacao" prefWidth="85.0" text="Status" />
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                            <placeholder>
+                                <Label styleClass="text-muted" text="Nenhum modelo inscrito nesta vaga." wrapText="true" />
+                            </placeholder>
+                        </TableView>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </children>
+</VBox>

@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import org.githubio.desktop_beleza.model.Instrutor;
 
 import java.io.IOException;
 import java.util.function.Consumer;            // NOVO: usado no setRootAsync
@@ -24,6 +25,7 @@ public class MainApplication extends Application {
 
     // Usuário logado
     private static String usuario = "";
+    private static Instrutor instrutor = null;
 
     // =====================================================================
     // 2) INÍCIO DO APP
@@ -105,5 +107,13 @@ public class MainApplication extends Application {
 
     public static void setUsuario(String usuario) {
         MainApplication.usuario = usuario;
+    }
+
+    public static Instrutor getInstrutor() {
+        return instrutor;
+    }
+
+    public static void setInstrutor(Instrutor instrutor) {
+        MainApplication.instrutor = instrutor;
     }
 }

@@ -6,61 +6,67 @@ import javafx.scene.layout.StackPane;
 import org.githubio.desktop_beleza.MainApplication;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 public class ViewNavigator {
 
     private static StackPane contentArea;
-    // Cache mantido na memória durante toda a execução da aplicação
-    private static final Map<String, Node> viewCache = new HashMap<>();
+    private static final Map<Tela, Node> viewCache = new EnumMap<>(Tela.class);
+    private static final Map<Tela, Object> controllerCache = new EnumMap<>(Tela.class);
 
     public static void setContentArea(StackPane area) {
         contentArea = area;
     }
 
-    public static void loadView(String fxmlPath) {
+    public static void navegarPara(Tela tela) {
         if (contentArea == null) {
-            System.err.println("Área de conteúdo não configurada no ViewNavigator!");
+            System.err.println("Erro: contentArea não foi inicializado no MainController.");
             return;
         }
 
         try {
-            Node targetView;
+            Node targetView = viewCache.get(tela);
 
-            // Se a tela já está no cache, reaproveita a instância idêntica com todos os dados
-            if (viewCache.containsKey(fxmlPath)) {
-                targetView = viewCache.get(fxmlPath);
-            } else {
-                // Primeira vez: carrega o FXML e armazena no cache permanente
-                FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource(fxmlPath));
+            if (targetView == null) {
+                FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource(tela.getCaminhoFxml()));
                 targetView = loader.load();
-                viewCache.put(fxmlPath, targetView);
+                viewCache.put(tela, targetView);
+                controllerCache.put(tela, loader.getController());
             }
 
             if (!contentArea.getChildren().contains(targetView)) {
                 contentArea.getChildren().add(targetView);
             }
 
-            // Apenas alterna a visibilidade sem recarregar o controller ou o banco
             for (Node child : contentArea.getChildren()) {
-                child.setVisible(child == targetView);
-                child.setManaged(child == targetView);
+                boolean ativa = (child == targetView);
+                child.setVisible(ativa);
+                child.setManaged(ativa);
+            }
+
+            // Se o controller implementar Atualizavel, recarrega os dados ao exibir a tela
+            Object controller = controllerCache.get(tela);
+            if (controller instanceof Atualizavel atualizavel) {
+                atualizavel.aoExibirTela();
             }
 
         } catch (IOException e) {
+            System.err.println("Erro ao carregar a tela: " + tela.getCaminhoFxml());
             e.printStackTrace();
-            System.err.println("Erro ao carregar a vista: " + fxmlPath);
         }
     }
 
-    /**
-     * Chamado apenas se quiser forçar a limpeza total ao fechar/sair do sistema.
-     */
     public static void clearCache() {
         viewCache.clear();
+        controllerCache.clear();
         if (contentArea != null) {
             contentArea.getChildren().clear();
         }
+    }
+
+    // Interface opcional para telas que precisam recarregar tabelas ao serem reabertas
+    public interface Atualizavel {
+        void aoExibirTela();
     }
 }
