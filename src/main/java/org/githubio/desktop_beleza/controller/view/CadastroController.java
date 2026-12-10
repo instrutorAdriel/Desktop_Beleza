@@ -50,23 +50,48 @@ public class CadastroController {
     private boolean senhaVisivel = false;
     private boolean confirmarSenhaVisivel = false;
 
+
     @FXML
     public void initialize() {
-
-        campoSenhaVisivel.textProperty()
-                .bindBidirectional(campoSenha.textProperty());
-
-        campoConfirmarSenhaVisivel.textProperty()
-                .bindBidirectional(campoConfirmarSenha.textProperty());
+        campoSenhaVisivel.textProperty().bindBidirectional(campoSenha.textProperty());
+        campoConfirmarSenhaVisivel.textProperty().bindBidirectional(campoConfirmarSenha.textProperty());
 
         campoSenha.textProperty().addListener(
                 (obs, oldVal, newVal) -> atualizarValidacoesSenha(newVal)
         );
 
-        configurarCampoEmail();
-        configurarValidacaoEmail();
-    }
+        campoEmail.setTextFormatter(new TextFormatter<>(change -> {
+            String texto = change.getControlNewText();
 
+            // Permite somente letras, números, ponto e @
+            if (!texto.matches("[a-zA-Z0-9.@]*")) {
+                return null;
+            }
+
+            // Permite somente um @
+            if (texto.chars().filter(c -> c == '@').count() > 1) {
+                return null;
+            }
+
+            // Limita a parte anterior ao @ a 64 caracteres
+            int posicaoArroba = texto.indexOf('@');
+
+            int quantidadeCaracteres = posicaoArroba == -1
+                    ? texto.length()
+                    : posicaoArroba;
+
+            if (quantidadeCaracteres > 64) {
+                return null;
+            }
+
+            // Limita o e-mail completo a 254 caracteres
+            if (texto.length() > 254) {
+                return null;
+            }
+
+            return change;
+        }));
+    }
     // Configuração do campo de e-mail
     private void configurarCampoEmail() {
 
