@@ -25,6 +25,10 @@ public class CadastroController {
 
     @FXML private TextField campoNome;
     @FXML private TextField campoEmail;
+
+    @FXML private Label lblEmailValidacao;
+    @FXML private Label lblEmailLimite;
+
     @FXML private PasswordField campoSenha;
     @FXML private TextField campoSenhaVisivel;
     @FXML private Button btnToggleOlhoSenha;
@@ -41,87 +45,85 @@ public class CadastroController {
     @FXML private Label lblNumero;
     @FXML private Label lblEspecial;
 
-    // Avisos de validação do e-mail
-    @FXML private Label lblEmailValidacao;
-    @FXML private Label lblEmailLimite;
-
     private final UsuarioService usuarioService = new UsuarioService();
+
     private boolean senhaVisivel = false;
     private boolean confirmarSenhaVisivel = false;
-
-    // Aceita somente e-mails com o domínio institucional
-    private static final String EMAIL_REGEX =
-            "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@df\\.senac\\.br$";
 
     @FXML
     public void initialize() {
 
-        campoSenhaVisivel.textProperty().bindBidirectional(campoSenha.textProperty());
-        campoConfirmarSenhaVisivel.textProperty().bindBidirectional(campoConfirmarSenha.textProperty());
+        campoSenhaVisivel.textProperty()
+                .bindBidirectional(campoSenha.textProperty());
 
-        // Nome: somente letras, acentos e espaços, máximo de 255 caracteres
-        campoNome.setTextFormatter(new TextFormatter<>(change -> {
-            String texto = change.getControlNewText();
+        campoConfirmarSenhaVisivel.textProperty()
+                .bindBidirectional(campoConfirmarSenha.textProperty());
 
-            if (texto.matches("[\\p{L} ]*") && texto.length() <= 255) {
-                return change;
-            }
+        campoSenha.textProperty().addListener(
+                (obs, oldVal, newVal) -> atualizarValidacoesSenha(newVal)
+        );
 
-            return null;
-        }));
+        configurarCampoEmail();
+        configurarValidacaoEmail();
+    }
 
-        // E-mail: máximo de 255 caracteres no total
-        // e máximo de 64 caracteres antes do @
+    // Configuração do campo de e-mail
+    private void configurarCampoEmail() {
+
         campoEmail.setTextFormatter(new TextFormatter<>(change -> {
 
             String texto = change.getControlNewText();
 
-            // Limite total
+            // Limite de 255 caracteres no e-mail completo
             if (texto.length() > 255) {
                 return null;
             }
 
-            // Verifica a quantidade de caracteres antes do @
-            int posicaoArroba = texto.indexOf("@");
-
-            int caracteresAntesArroba = posicaoArroba >= 0
-                    ? posicaoArroba
-                    : texto.length();
-
-            // Bloqueia mais de 64 caracteres antes do @
-            if (caracteresAntesArroba > 64) {
-
-                lblEmailLimite.setVisible(true);
-                lblEmailLimite.setManaged(true);
-
-                lblEmailLimite.setText(
-                        "❌ Máximo de 64 caracteres antes do @"
-                );
-
-                lblEmailLimite.setTextFill(Color.web("#d9534f"));
-
+            // Não permite mais de um @
+            if (texto.indexOf('@') != texto.lastIndexOf('@')) {
                 return null;
             }
 
-            // Esconde o aviso quando estiver dentro do limite
+            // Verifica a quantidade de caracteres antes do @
+            String parteLocal = texto.split("@", -1)[0];
+
+            if (parteLocal.length() > 64) {
+                lblEmailLimite.setVisible(true);
+                lblEmailLimite.setManaged(true);
+                return null;
+            }
+
+            // Permite somente caracteres válidos antes do @
+            if (!parteLocal.matches("[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]*")) {
+                return null;
+            }
+
+            // Depois do @, permite somente letras, números, ponto e hífen
+            if (texto.contains("@")) {
+
+                String dominio = texto.substring(texto.indexOf("@") + 1);
+
+                if (!dominio.matches("[A-Za-z0-9.-]*")) {
+                    return null;
+                }
+            }
+
+            // Esconde o aviso de limite quando a alteração é aceita
             lblEmailLimite.setVisible(false);
             lblEmailLimite.setManaged(false);
 
             return change;
         }));
+    }
 
-        // Atualiza as validações da senha
-        campoSenha.textProperty().addListener((obs, oldVal, newVal) ->
-                atualizarValidacoesSenha(newVal)
-        );
+    // Validação visual do e-mail institucional
+    private void configurarValidacaoEmail() {
 
-        // Atualiza a validação do e-mail enquanto digita
-        campoEmail.textProperty().addListener((obs, oldVal, newVal) ->
-                atualizarValidacaoEmail(newVal)
+        campoEmail.textProperty().addListener(
+                (obs, antigo, novo) -> atualizarValidacaoEmail(novo)
         );
     }
 
-    // Validação visual do domínio do e-mail
     private void atualizarValidacaoEmail(String email) {
 
         if (email == null || email.isEmpty()) {
@@ -130,14 +132,18 @@ public class CadastroController {
             return;
         }
 
-        lblEmailValidacao.setVisible(true);
-        lblEmailValidacao.setManaged(true);
+        String regex = "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+                + "(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+                + "@df\\.senac\\.br$";
 
-        boolean valido = email.matches(EMAIL_REGEX);
+        boolean valido = email.matches(regex);
+
+        lblEmailValidacao.setVisible(!valido);
+        lblEmailValidacao.setManaged(!valido);
 
         lblEmailValidacao.setText(
-                (valido ? "✔ " : "❌ ") +
-                        "E-mail institucional (@df.senac.br)"
+                (valido ? "✔ " : "❌ ")
+                        + "E-mail institucional (@df.senac.br)"
         );
 
         lblEmailValidacao.setTextFill(
@@ -147,10 +153,12 @@ public class CadastroController {
 
     @FXML
     protected void alternarVisibilidadeSenha() {
+
         senhaVisivel = !senhaVisivel;
 
         campoSenha.setVisible(!senhaVisivel);
         campoSenha.setManaged(!senhaVisivel);
+
         campoSenhaVisivel.setVisible(senhaVisivel);
         campoSenhaVisivel.setManaged(senhaVisivel);
 
@@ -158,17 +166,21 @@ public class CadastroController {
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
 
-        imgOlhoSenha.setImage(new Image(
-                Objects.requireNonNull(getClass().getResourceAsStream(caminho))
-        ));
+        imgOlhoSenha.setImage(
+                new Image(Objects.requireNonNull(
+                        getClass().getResourceAsStream(caminho)
+                ))
+        );
     }
 
     @FXML
     protected void alternarVisibilidadeConfirmarSenha() {
+
         confirmarSenhaVisivel = !confirmarSenhaVisivel;
 
         campoConfirmarSenha.setVisible(!confirmarSenhaVisivel);
         campoConfirmarSenha.setManaged(!confirmarSenhaVisivel);
+
         campoConfirmarSenhaVisivel.setVisible(confirmarSenhaVisivel);
         campoConfirmarSenhaVisivel.setManaged(confirmarSenhaVisivel);
 
@@ -176,9 +188,11 @@ public class CadastroController {
                 ? "/org/githubio/desktop_beleza/images/eye-closed.png"
                 : "/org/githubio/desktop_beleza/images/eye-open.png";
 
-        imgOlhoConfirmarSenha.setImage(new Image(
-                Objects.requireNonNull(getClass().getResourceAsStream(caminho))
-        ));
+        imgOlhoConfirmarSenha.setImage(
+                new Image(Objects.requireNonNull(
+                        getClass().getResourceAsStream(caminho)
+                ))
+        );
     }
 
     private void atualizarValidacoesSenha(String senha) {
@@ -192,54 +206,55 @@ public class CadastroController {
         vboxValidacoes.setVisible(true);
         vboxValidacoes.setManaged(true);
 
-        atualizarRegra(
-                lblMaiuscula,
+        atualizarRegra(lblMaiuscula,
                 senha.matches(".*[A-Z].*"),
-                "Letra maiúscula"
-        );
+                "Letra maiúscula");
 
-        atualizarRegra(
-                lblMinuscula,
+        atualizarRegra(lblMinuscula,
                 senha.matches(".*[a-z].*"),
-                "Letra minúscula"
-        );
+                "Letra minúscula");
 
-        atualizarRegra(
-                lblNumero,
+        atualizarRegra(lblNumero,
                 senha.matches(".*[0-9].*"),
-                "Número"
-        );
+                "Número");
 
-        atualizarRegra(
-                lblEspecial,
+        atualizarRegra(lblEspecial,
                 senha.matches(".*[^a-zA-Z0-9].*"),
-                "Caractere especial"
-        );
+                "Caractere especial");
     }
 
     private void atualizarRegra(Label label, boolean atendida, String texto) {
+
         label.setText((atendida ? "✔ " : "❌ ") + texto);
+
         label.setTextFill(
-                atendida ? Color.web("#5cb85c") : Color.web("#d9534f")
+                atendida
+                        ? Color.web("#5cb85c")
+                        : Color.web("#d9534f")
         );
     }
 
     @FXML
     protected void onCadastrarClick() {
 
-        // Verifica o e-mail antes de realizar o cadastro
-        if (!campoEmail.getText().matches(EMAIL_REGEX)) {
-
-            AlertaUtil.exibirAlerta(
-                    Alert.AlertType.WARNING,
-                    "E-mail Inválido",
-                    "Informe um e-mail válido com o domínio @df.senac.br."
-            );
-
-            return;
-        }
-
         try {
+
+            // Impede cadastro com e-mail inválido
+            String regexEmail = "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+                    + "(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+                    + "@df\\.senac\\.br$";
+
+            if (!campoEmail.getText().matches(regexEmail)) {
+
+                AlertaUtil.exibirAlerta(
+                        Alert.AlertType.WARNING,
+                        "E-mail Inválido",
+                        "Informe um e-mail institucional válido (@df.senac.br)."
+                );
+
+                return;
+            }
+
             usuarioService.cadastrarInstrutor(
                     campoNome.getText(),
                     campoEmail.getText(),
