@@ -22,6 +22,7 @@ import org.githubio.desktop_beleza.exception.DadosInvalidosException;
 import org.githubio.desktop_beleza.model.Instrutor;
 import org.githubio.desktop_beleza.service.UsuarioService;
 import org.githubio.desktop_beleza.util.AlertaUtil;
+import org.githubio.desktop_beleza.util.CampoUtil;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -40,6 +41,8 @@ public class LoginController {
 
     @FXML
     private void initialize() {
+        CampoUtil.bloquearEspacos(Email, Senha, SenhaVisivel);
+
         SenhaVisivel.textProperty().bindBidirectional(Senha.textProperty());
     }
 
@@ -72,7 +75,7 @@ public class LoginController {
 
     @FXML
     protected void onLoginButtonClick() {
-        String emailDigitado = Email.getText() != null ? Email.getText().trim() : "";
+        String emailDigitado = Email.getText() != null ? Email.getText().replaceAll("\\s+", "") : "";
         String senhaDigitada = Senha.getText();
 
         try {
