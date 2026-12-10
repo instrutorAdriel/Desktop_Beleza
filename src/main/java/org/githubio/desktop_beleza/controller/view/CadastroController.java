@@ -48,10 +48,14 @@ public class CadastroController {
     @FXML
     public void initialize() {
 
-        // Permite somente letras, acentos e espaços no campo Nome
+        // Permite somente letras, acentos e espaços, com limite de 255 caracteres
         campoNome.setTextFormatter(new TextFormatter<>(change -> {
 
             String texto = change.getControlNewText();
+
+            if (texto.length() > 255) {
+                return null;
+            }
 
             if (texto.matches("[\\p{L}\\p{M} ]*")) {
                 return change;
